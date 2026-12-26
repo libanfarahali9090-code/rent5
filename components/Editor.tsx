@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { saveListing } from "@/app/actions";
 import MapView from "@/components/Map";
 import { browser } from "@/lib/supabase-browser";
@@ -23,18 +23,35 @@ async function upload(file: File, userId: string) {
 export default function Editor({ listing: l, userId }: { listing?: Listing; userId: string }) {
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(l?.lat != null && l.lng != null ? { lat: l.lat, lng: l.lng } : null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const urls = files.map((f) => URL.createObjectURL(f));
+    setPreviews(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
+
+  function add(e: React.ChangeEvent<HTMLInputElement>) {
+    const chosen = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    setError(files.length + chosen.length > 8 ? "You can add up to 8 photos." : "");
+    setFiles([...files, ...chosen].slice(0, 8));
+  }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
-    form.delete("files");
-    if (files.length > 8) return setError("Choose at most 8 photos.");
-    setBusy(true); setError("");
+    if (!l && files.length === 0) return setError("Add at least one photo.");
+    setError("");
     try {
       const photos: string[] = [];
-      for (const file of files) photos.push(await upload(file, userId));
+      for (const [n, file] of files.entries()) {
+        setBusy(`Uploading photo ${n + 1} of ${files.length}…`);
+        photos.push(await upload(file, userId));
+      }
+      setBusy("Saving…");
       const problem = await saveListing(l?.id ?? null, form, photos);
       if (problem) setError(problem);
     } catch (err) {
@@ -42,33 +59,83 @@ export default function Editor({ listing: l, userId }: { listing?: Listing; user
       if ((err as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")) throw err;
       setError((err as Error).message);
     }
-    setBusy(false);
+    setBusy("");
   }
   const field = (name: keyof Listing, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label>{label}<input name={name} defaultValue={l ? String(l[name]) : ""} required {...props} /></label>
   );
   return (
-    <form className="box form" onSubmit={submit}>
+    <form className="editor" onSubmit={submit}>
       <h1>{l ? "Edit listing" : "List your property"}</h1>
-      {field("title", "Title", { minLength: 3, maxLength: 120 })}
-      <label>Type<select name="type" defaultValue={l?.type}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
-      {field("area", "Neighbourhood")}
-      {field("price", "Monthly rent (€)", { type: "number", min: 1, max: 100000 })}
-      {field("beds", "Bedrooms", { type: "number", min: 0, max: 50 })}
-      {field("baths", "Bathrooms", { type: "number", min: 0, max: 50 })}
-      {field("size", "Size (m²)", { type: "number", min: 1 })}
-      <label>Description<textarea name="description" rows={5} maxLength={4000} defaultValue={l?.description} /></label>
-      <div className="chips">{AMENITIES.map((a) => <label key={a}><input type="checkbox" name="amenities" value={a} defaultChecked={l?.amenities.includes(a)} /> {a}</label>)}</div>
-      {field("reference_index", "Rent reference index", { required: false })}
-      {field("registry_number", "Property ID / registry number, if any", { required: false })}
-      <label>Photos (up to 8{l ? ", new ones replace the old" : ""})<input name="files" type="file" accept="image/*" multiple required={!l} /></label>
-      <p className="m">Tap the map to mark the approximate location.</p>
-      <MapView center={l?.lat != null && l.lng != null ? [l.lng, l.lat] : undefined} onPick={(lat, lng) => setPin({ lat, lng })} />
-      <input type="hidden" name="lat" value={pin?.lat ?? ""} />
-      <input type="hidden" name="lng" value={pin?.lng ?? ""} />
-      <label><input type="checkbox" name="published" defaultChecked={l?.published ?? true} /> Visible to everyone</label>
+      <p className="m">Listing is free. Fields are required unless marked optional.</p>
+
+      <section className="box">
+        <h2><i>1</i> The basics</h2>
+        {field("title", "Title", { minLength: 3, maxLength: 120, placeholder: "e.g. Bright apartment near the river" })}
+        <div className="fieldrow">
+          <label>Property type<select name="type" defaultValue={l?.type}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+          {field("area", "Neighbourhood", { placeholder: "e.g. Ruzafa" })}
+        </div>
+      </section>
+
+      <section className="box">
+        <h2><i>2</i> Price and size</h2>
+        <div className="fieldrow">
+          {field("price", "Monthly rent (€)", { type: "number", min: 1, max: 100000 })}
+          {field("size", "Size (m²)", { type: "number", min: 1 })}
+          {field("beds", "Bedrooms", { type: "number", min: 0, max: 50 })}
+          {field("baths", "Bathrooms", { type: "number", min: 0, max: 50 })}
+        </div>
+      </section>
+
+      <section className="box">
+        <h2><i>3</i> Description and amenities</h2>
+        <label>Description (optional)<textarea name="description" rows={5} maxLength={4000} defaultValue={l?.description} placeholder="Furniture, bills included, nearby transport, house rules…" /></label>
+        <div className="choices">{AMENITIES.map((a) => <label key={a}><input type="checkbox" name="amenities" value={a} defaultChecked={l?.amenities.includes(a)} /><span>{a}</span></label>)}</div>
+      </section>
+
+      <section className="box">
+        <h2><i>4</i> Photos</h2>
+        {l && l.photos.length > 0 && files.length === 0 && (
+          <>
+            <p className="m">Current photos. Adding new ones replaces all of these.</p>
+            <div className="photos">{l.photos.map((u) => <figure key={u}><img src={u} alt="" /></figure>)}</div>
+          </>
+        )}
+        <div className="photos">
+          {previews.map((u, n) => (
+            <figure key={u}>
+              <img src={u} alt={`Selected photo ${n + 1}`} />
+              <figcaption>
+                {n === 0 ? <b>Cover</b> : <button type="button" onClick={() => setFiles([files[n], ...files.filter((_, i) => i !== n)])}>Make cover</button>}
+                <button type="button" onClick={() => setFiles(files.filter((_, i) => i !== n))}>Remove</button>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {files.length < 8 && <label className="drop">＋ Add photos ({files.length} of 8)<input type="file" accept="image/*" multiple onChange={add} /></label>}
+      </section>
+
+      <section className="box">
+        <h2><i>5</i> Location</h2>
+        <p className="m">Tap the map to mark the approximate location (optional). {pin ? "✓ Location marked." : ""}</p>
+        <MapView center={l?.lat != null && l.lng != null ? [l.lng, l.lat] : undefined} onPick={(lat, lng) => setPin({ lat, lng })} />
+        <input type="hidden" name="lat" value={pin?.lat ?? ""} />
+        <input type="hidden" name="lng" value={pin?.lng ?? ""} />
+      </section>
+
+      <section className="box">
+        <h2><i>6</i> Legal details and visibility</h2>
+        <p className="m">Rental ads in Spain may have to show these. Add them if they apply to your home.</p>
+        <div className="fieldrow">
+          {field("reference_index", "Rent reference index (optional)", { required: false })}
+          {field("registry_number", "Property ID / registry number (optional)", { required: false })}
+        </div>
+        <label><input type="checkbox" name="published" defaultChecked={l?.published ?? true} /> Visible to everyone</label>
+      </section>
+
       {error && <p className="box error" role="alert">{error}</p>}
-      <button className="btn" disabled={busy}>{busy ? "Saving…" : "Save listing"}</button>
+      <button className="btn wide" disabled={!!busy}>{busy || (l ? "Save changes" : "Publish listing")}</button>
     </form>
   );
 }
