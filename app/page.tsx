@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Flag, CalendarRange, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, Building2, ChevronDown, Flag, CalendarRange, MapPin, MessageCircle, Search } from "lucide-react";
 import Link from "next/link";
 import Cards from "@/components/Cards";
 import MapView from "@/components/Map";
@@ -34,16 +34,22 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
   return (
     <>
       <section className="hero">
+        <span className="eyebrow"><MapPin /> {CITY}, Spain</span>
         <h1>Find your perfect rental home</h1>
-        <p>Discover rooms, apartments and houses in {CITY}.</p>
-      </section>
+        <p>Rooms, studios, apartments and houses for monthly stays.</p>
 
-      {/* key: refresh the fields when the address changes */}
-      <form id="search" action="/" className="box search" key={"s" + JSON.stringify(s)}>
-        <label>Where do you want to live?<input name="q" defaultValue={s.q} placeholder="Area, e.g. Ruzafa" /></label>
-        <label>Property type<select name="type" defaultValue={s.type ?? ""}><option value="">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
-        <button className="btn cta"><Search /> Search properties</button>
-      </form>
+        {/* key: refresh the fields when the address changes */}
+        <form id="search" action="/" className="search" key={"s" + JSON.stringify(s)}>
+          <label><MapPin /><span>Where<input name="q" defaultValue={s.q} placeholder="Area, e.g. Ruzafa" /></span></label>
+          <label><Building2 /><span>Property type<select name="type" defaultValue={s.type ?? ""}><option value="">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></span></label>
+          <button className="btn cta"><Search /> Search</button>
+        </form>
+
+        <div className="popular">
+          <span>Popular:</span>
+          {["Ruzafa", "Benimaclet", "Ciutat Vella"].map((a) => <Link key={a} href={{ pathname: "/", query: { q: a }, hash: "results" }}>{a}</Link>)}
+        </div>
+      </section>
 
       <nav className="tiles" aria-label="Property types">
         {CATEGORIES.map(([type, label, img]) => (
@@ -77,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
         </section>
 
         <aside className="mapside">
-          <h3>Map view</h3>
+          <div className="maphead"><h3><MapPin /> Map view</h3><span>{items.filter((l) => l.lat != null && l.lng != null).length} on the map</span></div>
           <MapView pins={items.map(({ id, title, price, lat, lng }) => ({ id, title, price, lat, lng }))} />
         </aside>
       </div>
@@ -88,8 +94,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
         <div className="box"><Flag /><h3>Report a listing</h3><p>Something looks wrong? Report it, and an administrator can hide it.</p></div>
       </section>
 
-      <section className="box promo">
-        <span><b>Have a place to rent?</b><br />List it in a few minutes.</span>
+      <section className="promo">
+        <div>
+          <h2>Have a place to rent?</h2>
+          <p>Add photos, set your price and receive booking requests from renters.</p>
+        </div>
         <Link className="btn" href="/listings/new">List your property <ArrowRight /></Link>
       </section>
     </>

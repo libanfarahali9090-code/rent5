@@ -15,22 +15,27 @@ export default function MapView({ pins = [], center, zoom = 12, onPick }: {
 
   useEffect(() => {
     let cancelled = false, remove = () => {};
-    import("maplibre-gl").then(({ Map, Marker, Popup, setWorkerUrl }) => {
+    import("maplibre-gl").then(({ Map, Marker, NavigationControl, Popup, setWorkerUrl }) => {
       if (cancelled || !el.current) return;
       setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
       const map = new Map({
         container: el.current, center: center ?? CENTER, zoom,
+        // On phones one finger scrolls the page and two move the map
+        cooperativeGestures: !pick.current,
         style: { version: 8,
           sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256,
             maxzoom: 19, attribution: "© OpenStreetMap contributors" } },
           layers: [{ id: "osm", type: "raster", source: "osm" }] },
       });
       remove = () => map.remove();
+      map.addControl(new NavigationControl({ showCompass: false }), "top-right");
       for (const p of pins) {
         if (p.lat == null || p.lng == null) continue;
         const a = document.createElement("a");
         a.href = `/listings/${p.id}`; a.textContent = `${p.title}: ${eur(p.price)} / month`;
-        new Marker({ color: "#0f766e" }).setLngLat([p.lng, p.lat]).setPopup(new Popup().setDOMContent(a)).addTo(map);
+        const tag = document.createElement("button");
+        tag.type = "button"; tag.className = "pin"; tag.textContent = eur(p.price); tag.setAttribute("aria-label", a.textContent);
+        new Marker({ element: tag, anchor: "bottom" }).setLngLat([p.lng, p.lat]).setPopup(new Popup({ offset: 34 }).setDOMContent(a)).addTo(map);
       }
       if (pick.current) {
         let marker: InstanceType<typeof Marker> | null = center ? new Marker({ color: "#0f766e" }).setLngLat(center).addTo(map) : null;

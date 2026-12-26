@@ -2,8 +2,8 @@ import { House } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { logOut } from "@/app/actions";
 import Flash from "@/components/Flash";
+import { BottomBar, Header } from "@/components/Nav";
 import { session } from "@/lib/supabase-server";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
@@ -19,27 +19,27 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return (
     <html lang="en">
       <body>
-        <header>
-          <Link className="logo" href="/"><House /> Rent<b>Space</b></Link>
-          <nav>
-            {user ? (
-              <>
-                <Link href="/saved">Saved</Link><Link href="/messages">Messages</Link><Link href="/dashboard">Dashboard</Link>
-                {admin && <Link href="/admin">Admin</Link>}
-                <Link className="btn" href="/listings/new">List property</Link>
-                <form action={logOut}><button className="btn alt">Log out</button></form>
-              </>
-            ) : (
-              <><Link href="/login">Log in</Link><Link className="btn" href="/signup">Sign up</Link></>
-            )}
-          </nav>
-        </header>
+        <Header signedIn={!!user} admin={!!admin} />
         <main><Suspense><Flash /></Suspense>{children}</main>
-        <nav className="bar" aria-label="Main">
-          <Link href="/">Home</Link><Link href="/#results">Search</Link><Link href="/saved">Saved</Link>
-          <Link href="/messages">Messages</Link><Link href={user ? "/dashboard" : "/login"}>Account</Link>
-        </nav>
-        <footer><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></footer>
+        <footer className="foot">
+          <div className="cols">
+            <div>
+              <Link className="logo" href="/"><i><House /></i><span>Rent<b>Space</b></span></Link>
+              <p>Monthly rentals in Valencia: rooms, studios, apartments and houses.</p>
+            </div>
+            <nav aria-label="Explore"><h3>Explore</h3>
+              <Link href="/?type=Room#results">Rooms</Link><Link href="/?type=Apartment#results">Apartments</Link>
+              <Link href="/?type=House#results">Houses</Link><Link href="/?type=Studio#results">Studios</Link>
+            </nav>
+            <nav aria-label="Your account"><h3>Your account</h3>
+              <Link href={user ? "/dashboard" : "/login"}>{user ? "Dashboard" : "Log in"}</Link>
+              <Link href="/listings/new">List property</Link><Link href="/saved">Saved homes</Link><Link href="/messages">Messages</Link>
+            </nav>
+            <nav aria-label="Legal"><h3>Legal</h3><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+          </div>
+          <p className="copy">© {new Date().getFullYear()} RentSpace</p>
+        </footer>
+        <BottomBar signedIn={!!user} />
       </body>
     </html>
   );
