@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { setBooking } from "@/app/actions";
+import { logOut, setBooking } from "@/app/actions";
 import Cards from "@/components/Cards";
 import Submit from "@/components/Submit";
 import { requireUser } from "@/lib/supabase-server";
-import type { Booking, Listing } from "@/lib/types";
+import type { Booking, Listing, Message } from "@/lib/types";
 
 export const metadata = { title: "Dashboard" };
 
@@ -16,19 +16,41 @@ function Decide({ id, status, label }: { id: number; status: string; label: stri
   );
 }
 
+const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 export default async function Page() {
   const { db, user } = await requireUser();
-  const [mine, books] = await Promise.all([
+  const [profile, mine, books, favs, msgs] = await Promise.all([
+    db.from("profiles").select("name,is_admin").eq("id", user.id).maybeSingle(),
     db.from("listings").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }),
-    db.from("bookings").select("*, listings!bookings_listing_id_fkey(title,owner_id), profiles!bookings_renter_id_fkey(name)").order("created_at", { ascending: false }),
+    db.from("bookings").select("*, listings!bookings_listing_id_fkey(title,owner_id,area,city,photos), profiles!bookings_renter_id_fkey(name)").order("created_at", { ascending: false }),
+    db.from("favorites").select("listings!favorites_listing_id_fkey(*)"),
+    db.from("messages").select("*, listings!messages_listing_id_fkey(title), profiles!messages_renter_id_fkey(name)").order("created_at", { ascending: false }).limit(200),
   ]);
+
+  const name: string = profile.data?.name ?? "there";
+  const listings = (mine.data ?? []) as Listing[];
   const all = (books.data ?? []) as Booking[];
-  const got = all.filter((b) => b.listings?.owner_id === user.id), sent = all.filter((b) => b.renter_id === user.id);
+  const got = all.filter((b) => b.listings?.owner_id === user.id);
+  const sent = all.filter((b) => b.renter_id === user.id);
+  const saved = ((favs.data ?? []) as unknown as { listings: Listing | null }[]).flatMap((r) => (r.listings ? [r.listings] : []));
+
+  const threads = new Map<string, Message>();
+  for (const m of (msgs.data ?? []) as Message[]) {
+    const k = `${m.listing_id}/${m.renter_id}`;
+    if (!threads.has(k)) threads.set(k, m);
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const confirmed = all.filter((b) => b.status === "approved" && b.move_out >= today).sort((a, b) => a.move_in.localeCompare(b.move_in));
+  const next = confirmed[0];
+  const waiting = got.filter((b) => b.status === "requested").length;
+
   const rows = (list: Booking[], owner: boolean) => list.length === 0 ? <div className="box">None yet.</div> : list.map((b) => (
     <div className="box row" key={b.id}>
       <span>
         <Link href={`/listings/${b.listing_id}`}>{b.listings?.title}</Link><br />
-        {b.move_in} to {b.move_out} · <b>{b.status}</b><br />
+        {day(b.move_in)} to {day(b.move_out)} <span className={`status ${b.status}`}>{b.status}</span><br />
         <span className="m">{owner ? `From ${b.profiles?.name}: ` : "Your reason: "}{b.reason}</span>
       </span>
       <span>
@@ -38,12 +60,86 @@ export default async function Page() {
       </span>
     </div>
   ));
+
   return (
-    <>
-      <h1>Dashboard</h1>
-      <h2>Requests for your homes</h2>{rows(got, true)}
-      <h2>Your booking requests</h2>{rows(sent, false)}
-      <h2>Your listings</h2><Cards items={(mine.data ?? []) as Listing[]} empty={<Link href="/listings/new">Add your first listing</Link>} />
-    </>
+    <div className="dash">
+      <aside className="side">
+        <div className="who">
+          <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+          <span><b>{name}</b><br /><small>{user.email}</small></span>
+        </div>
+        <nav aria-label="Dashboard">
+          <Link href="/dashboard" className="on">Dashboard</Link>
+          <a href="#bookings">Bookings</a>
+          <Link href="/saved">Favorites</Link>
+          <Link href="/messages">Messages</Link>
+          <a href="#listings">My listings</a>
+          <Link href="/reset">Password</Link>
+          {profile.data?.is_admin && <Link href="/admin">Admin</Link>}
+          <form action={logOut}><button>Log out</button></form>
+        </nav>
+      </aside>
+
+      <div className="content">
+        <h1>Welcome back, {name}! 👋</h1>
+        <p className="m">Here’s what’s happening with your rentals.</p>
+
+        <div className="stats tiles4">
+          <a className="box" href="#bookings"><b>{confirmed.length}</b>Confirmed bookings</a>
+          <Link className="box" href="/saved"><b>{saved.length}</b>Saved homes</Link>
+          <Link className="box" href="/messages"><b>{threads.size}</b>Conversations</Link>
+          <a className="box" href="#bookings"><b>{waiting}</b>Requests to answer</a>
+        </div>
+
+        <div className="cols2">
+          <section className="box">
+            <h2>Next booking</h2>
+            {next ? (
+              <div className="next">
+                {next.listings?.photos[0] ? <img src={next.listings.photos[0]} alt="" /> : <div className="noimg" />}
+                <div>
+                  <h3>{next.listings?.title}</h3>
+                  <p className="m">📍 {next.listings?.area}, {next.listings?.city}</p>
+                  <span className="status approved">Confirmed</span>
+                  <p>{day(next.move_in)} to {day(next.move_out)}</p>
+                  <Link className="btn" href={`/listings/${next.listing_id}`}>View details</Link>{" "}
+                  <Link className="btn alt" href={`/messages/${next.listing_id}/${next.renter_id}`}>Message</Link>
+                </div>
+              </div>
+            ) : <p>No confirmed booking yet. <Link href="/">Browse homes</Link></p>}
+          </section>
+
+          <section className="box">
+            <div className="row"><h2>Messages</h2><Link href="/messages">View all</Link></div>
+            {threads.size === 0 && <p>No messages yet.</p>}
+            {[...threads].slice(0, 3).map(([k, m]) => (
+              <Link key={k} className="thread" href={`/messages/${k}`}>
+                <b>{m.renter_id === user.id ? m.listings?.title : m.profiles?.name}</b>
+                <span className="m">{m.body.slice(0, 70)}</span>
+              </Link>
+            ))}
+          </section>
+        </div>
+
+        <div className="row"><h2>Saved homes</h2><Link href="/saved">View all</Link></div>
+        <Cards items={saved.slice(0, 3)} empty={<>Tap ♡ on a home to save it.</>} />
+
+        <h2>Quick actions</h2>
+        <div className="quick">
+          <Link className="box" href="/">🔍<br />Search homes</Link>
+          <Link className="box" href="/listings/new">➕<br />List property</Link>
+          <a className="box" href="#bookings">📅<br />Manage bookings</a>
+          <a className="box" href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ""}`}>🎧<br />Get support</a>
+        </div>
+        {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <p className="m">Support email: {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</p>}
+
+        <h2 id="bookings">Requests for your homes</h2>{rows(got, true)}
+        <h2>Your booking requests</h2>{rows(sent, false)}
+        <h2 id="listings">Your listings</h2>
+        <Cards items={listings} empty={<Link href="/listings/new">Add your first listing</Link>} />
+
+        <div className="box safety"><b>🛡️ Stay safe</b><br />Never send money before you have seen the home and checked who the landlord is.</div>
+      </div>
+    </div>
   );
 }

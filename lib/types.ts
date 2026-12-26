@@ -13,7 +13,7 @@ export type Listing = {
 export type Booking = {
   id: number; listing_id: number; renter_id: string; move_in: string; move_out: string;
   reason: string; status: "requested" | "approved" | "declined" | "cancelled";
-  listings: { title: string; owner_id: string } | null; profiles: { name: string } | null;
+  listings: { title: string; owner_id: string; area: string; city: string; photos: string[] } | null; profiles: { name: string } | null;
 };
 export type Message = {
   id: number; listing_id: number; renter_id: string; sender_id: string; body: string; created_at: string;
