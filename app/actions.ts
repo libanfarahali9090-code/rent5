@@ -7,6 +7,14 @@ import { AMENITIES, CITY, TYPES } from "@/lib/types";
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (path: string, error: string): never => redirect(`${path}?error=${encodeURIComponent(error)}`);
 const note = (path: string, msg: string): never => redirect(`${path}?note=${encodeURIComponent(msg)}`);
+// Plain wording for the sign-in errors people actually meet
+const friendly = (m: string) =>
+  /invalid login credentials/i.test(m) ? "Wrong email or password."
+  : /email not confirmed/i.test(m) ? "Confirm your email first: open the link we sent you."
+  : /already registered/i.test(m) ? "That email already has an account. Log in instead."
+  : /rate limit|only request this after|security purposes/i.test(m) ? "Too many attempts. Please wait a while and try again."
+  : /error sending|not authorized/i.test(m) ? "We could not send the email. Please try again later."
+  : m;
 const site = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function signUp(f: FormData) {
@@ -15,14 +23,14 @@ export async function signUp(f: FormData) {
   if (password.length < 8) back("/signup", "Use at least 8 characters.");
   const { data, error } = await db.auth.signUp({ email: text(f, "email"), password,
     options: { data: { name: text(f, "name") }, emailRedirectTo: `${site()}/auth/confirm` } });
-  if (error) back("/signup", error.message);
+  if (error) back("/signup", friendly(error.message));
   if (!data.session) note("/login", "Check your email to confirm your account.");
   redirect("/");
 }
 export async function logIn(f: FormData) {
   const db = await server();
   const { error } = await db.auth.signInWithPassword({ email: text(f, "email"), password: text(f, "password") });
-  if (error) back("/login", error.message);
+  if (error) back("/login", friendly(error.message));
   redirect("/dashboard");
 }
 export async function logOut() {
@@ -33,13 +41,13 @@ export async function logOut() {
 export async function forgot(f: FormData) {
   const db = await server();
   const { error } = await db.auth.resetPasswordForEmail(text(f, "email"), { redirectTo: `${site()}/auth/confirm?next=/reset` });
-  if (error) back("/forgot", error.message);
+  if (error) back("/forgot", friendly(error.message));
   note("/forgot", "If that account exists, a reset link is on its way.");
 }
 export async function resetPassword(f: FormData) {
   const { db } = await requireUser();
   const { error } = await db.auth.updateUser({ password: text(f, "password") });
-  if (error) back("/reset", error.message);
+  if (error) back("/reset", friendly(error.message));
   note("/dashboard", "Password changed.");
 }
 

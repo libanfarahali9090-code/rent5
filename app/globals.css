@@ -123,3 +123,10 @@ h2[id]{scroll-margin-top:12px}
  .inbox.open .threads{display:none}.backlink{display:block}
  .conversation{height:calc(100dvh - 220px);min-height:360px}
 }
+/* Log in and sign up */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:980px;margin:16px auto;background:#fff;border:1px solid var(--l);border-radius:20px;overflow:hidden}
+.art{background:linear-gradient(#06285c33,#06285cee),url(/hero.jpg) center/cover;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;min-height:520px}.art p{font:700 34px/1.15 Georgia,serif;margin:0 0 8px}
+.pane{padding:32px}.pane h1{margin-top:0}
+.password>div{display:flex;gap:8px}.password input{flex:1;min-width:0}.password button{border:1px solid var(--l);background:#fff;border-radius:10px;padding:0 14px;color:var(--b);cursor:pointer}
+.right{text-align:right;margin-bottom:0}.switch{text-align:center;margin-top:18px}
+@media(max-width:760px){.auth{grid-template-columns:minmax(0,1fr);margin:0 auto}.art{min-height:150px;padding:18px}.art p{font-size:24px}.pane{padding:20px}}
