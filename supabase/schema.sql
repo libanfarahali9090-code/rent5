@@ -116,6 +116,7 @@ create policy m_add on public.messages for insert with check (
 create policy f_all on public.favorites for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy r_add on public.reports for insert with check (user_id = auth.uid());
 create policy r_read on public.reports for select using (public.is_admin());
+create policy r_del on public.reports for delete using (public.is_admin());
 
 -- Column permissions: users can never set is_admin, blocked or a booking status directly
 revoke insert, update on public.profiles, public.listings, public.bookings from anon, authenticated;

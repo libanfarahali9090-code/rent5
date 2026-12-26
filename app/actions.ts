@@ -100,6 +100,14 @@ export async function setBlocked(f: FormData) {
   revalidatePath("/admin");
 }
 
+export async function dismissReports(f: FormData) {
+  const { db } = await requireUser();
+  // Row rules let only admins delete; no deleted rows means it did not happen
+  const { data, error } = await db.from("reports").delete().eq("listing_id", Number(f.get("id"))).select("id");
+  if (error || !data?.length) back("/admin", error?.message ?? "Nothing was dismissed. Refresh and try again.");
+  revalidatePath("/admin");
+}
+
 const photoPrefix = () => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/photos/`;
 const paths = (urls: string[]) => urls.filter((u) => u.startsWith(photoPrefix())).map((u) => u.slice(photoPrefix().length));
 

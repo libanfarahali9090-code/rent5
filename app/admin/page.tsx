@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { setBlocked } from "@/app/actions";
+import { dismissReports, setBlocked } from "@/app/actions";
 import Submit from "@/components/Submit";
 import { requireUser } from "@/lib/supabase-server";
 
@@ -73,7 +73,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
             <blockquote key={r.id}>{r.reason}<small>{r.profiles?.name} · {day(r.created_at)}</small></blockquote>
           ))}
         </div>
-        <div className="do"><Toggle id={h.id} blocked={h.blocked} /><Link className="btn alt" href={`/listings/${h.id}`}>View</Link></div>
+        <div className="do"><Toggle id={h.id} blocked={h.blocked} /><Link className="btn alt" href={`/listings/${h.id}`}>View</Link>
+          {!h.blocked && (
+            <form action={dismissReports}>
+              <input type="hidden" name="id" value={h.id} />
+              <Submit className="btn alt" confirmText="Delete these reports? This cannot be undone.">Dismiss</Submit>
+            </form>
+          )}
+        </div>
       </article>
     );
   };
