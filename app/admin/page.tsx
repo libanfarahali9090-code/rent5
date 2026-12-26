@@ -1,4 +1,4 @@
-import { CircleCheck, MapPin } from "lucide-react";
+import { Building2, CircleCheck, EyeOff, Flag, LayoutDashboard, List, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dismissReports, setBlocked } from "@/app/actions";
@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   if (hiddenOnly) find = find.eq("blocked", true);
 
   const count = () => db.from("listings").select("id", { count: "exact", head: true });
-  const [reportRows, homes, total, hidden, users, members] = await Promise.all([
+  const [reportRows, homes, total, hidden, users, members, stats] = await Promise.all([
     db.from("reports").select("*, listings!reports_listing_id_fkey(id,title,area,price,photos,blocked,published), profiles!reports_user_id_fkey(name)")
       .order("created_at", { ascending: false }).limit(200),
     find,
@@ -53,6 +53,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     count().eq("blocked", true),
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("profiles").select("id,name,created_at").order("created_at", { ascending: false }).limit(6),
+    db.from("listings").select("type,published,blocked").order("created_at", { ascending: false }).limit(1000),
   ]);
 
   // One card per reported home, newest report first
@@ -88,6 +89,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
 
   const list = (homes.data ?? []) as unknown as Row[];
 
+  const sample = (stats.data ?? []) as { type: string; published: boolean; blocked: boolean }[];
+  const mix = [
+    ["Live", "live", sample.filter((l) => l.published && !l.blocked).length],
+    ["Draft", "draft", sample.filter((l) => !l.published && !l.blocked).length],
+    ["Hidden", "off", sample.filter((l) => l.blocked).length],
+  ] as const;
+  const types = [...sample.reduce((m, l) => m.set(l.type, (m.get(l.type) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+
   return (
     <div className="dash">
       <aside className="side">
@@ -96,23 +105,49 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <span><b>{me.data.name}</b><br /><small>Administrator</small></span>
         </div>
         <nav aria-label="Admin">
-          <a href="#reports" className="on">Reports</a>
-          <a href="#all">All listings</a>
-          <a href="#members">Members</a>
-          <Link href="/dashboard">My dashboard</Link>
+          <a href="#overview" className="on"><LayoutDashboard /> Overview</a>
+          <a href="#reports"><Flag /> Reports</a>
+          <a href="#all"><List /> All listings</a>
+          <a href="#members"><Users /> Members</a>
+          <Link href="/dashboard"><Building2 /> My dashboard</Link>
         </nav>
       </aside>
 
       <div className="content">
-        <h1>Admin</h1>
-        <p className="m">Review reports and keep listings safe.</p>
+        <section className="banner" id="overview">
+          <div>
+            <h1>Admin centre</h1>
+            <p>Review reports and keep listings safe.</p>
+          </div>
+          <a href="#reports" className="pill">
+            {open.length === 0 ? <><CircleCheck /> All clear</> : <><Flag /> {open.length} to review</>}
+          </a>
+        </section>
 
-        <div className="stats tiles4">
-          <a className="box" href="#reports"><b>{open.length}</b>Homes to review</a>
-          <a className="box" href="#all"><b>{total.count ?? 0}</b>Listings</a>
-          <Link className="box" href="/admin?show=hidden#all"><b>{hidden.count ?? 0}</b>Hidden</Link>
-          <a className="box" href="#members"><b>{users.count ?? 0}</b>Members</a>
+        <div className="kpis">
+          <a className="box kpi amber" href="#reports"><i><Flag /></i><b>{open.length}</b>Homes to review</a>
+          <a className="box kpi teal" href="#all"><i><Building2 /></i><b>{total.count ?? 0}</b>Listings</a>
+          <Link className="box kpi red" href="/admin?show=hidden#all"><i><EyeOff /></i><b>{hidden.count ?? 0}</b>Hidden</Link>
+          <a className="box kpi blue" href="#members"><i><Users /></i><b>{users.count ?? 0}</b>Members</a>
         </div>
+
+        {sample.length > 0 && (
+          <div className="charts">
+            <section className="box">
+              <h2>Listing status</h2>
+              <div className="stack-bar" aria-hidden="true">{mix.map(([label, c, n]) => n > 0 && <span key={label} className={c} style={{ flexGrow: n }} />)}</div>
+              <ul className="legend">{mix.map(([label, c, n]) => <li key={label}><span className={c} />{label}<b>{n}</b></li>)}</ul>
+            </section>
+            <section className="box">
+              <h2>Homes by type</h2>
+              <ul className="bars">
+                {types.map(([type, n]) => (
+                  <li key={type}><span>{type}</span><span className="track"><span style={{ width: `${(n / types[0][1]) * 100}%` }} /></span><b>{n}</b></li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        )}
 
         <h2 id="reports">Reports to review</h2>
         {open.length === 0 ? <div className="box"><CircleCheck /> Nothing to review.</div> : open.map(card)}
