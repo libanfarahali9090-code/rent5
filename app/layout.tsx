@@ -33,6 +33,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </nav>
         </header>
         <main><Suspense><Flash /></Suspense>{children}</main>
+        <nav className="bar" aria-label="Main">
+          <Link href="/">Home</Link><Link href="/#results">Search</Link><Link href="/saved">Saved</Link>
+          <Link href="/messages">Messages</Link><Link href={user ? "/dashboard" : "/login"}>Account</Link>
+        </nav>
         <footer><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></footer>
       </body>
     </html>

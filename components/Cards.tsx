@@ -3,12 +3,12 @@ import { toggleFavorite } from "@/app/actions";
 import { eur, type Listing } from "@/lib/types";
 import { session } from "@/lib/supabase-server";
 
-export default async function Cards({ items, empty }: { items: Listing[]; empty: React.ReactNode }) {
+export default async function Cards({ items, empty, className = "" }: { items: Listing[]; empty: React.ReactNode; className?: string }) {
   const { db, user } = await session();
   const favs = new Set<number>();
   if (user) (await db.from("favorites").select("listing_id")).data?.forEach((f) => favs.add(f.listing_id));
   return (
-    <div className="grid">
+    <div className={`grid ${className}`}>
       {items.length === 0 && <div className="box">{empty}</div>}
       {items.map((l) => (
         <article className="card" key={l.id}>
@@ -24,6 +24,8 @@ export default async function Cards({ items, empty }: { items: Listing[]; empty:
             <span className="price">{eur(l.price)}</span> / month
             <h3><Link href={`/listings/${l.id}`}>{l.title}</Link></h3>
             <div className="m">{l.area}, {l.city} · {l.beds} bed · {l.baths} bath · {l.size} m²</div>
+            <div className="chips">{l.amenities.slice(0, 4).map((a) => <span key={a}>{a}</span>)}</div>
+            <Link className="btn view" href={`/listings/${l.id}`}>View details →</Link>
           </div>
         </article>
       ))}

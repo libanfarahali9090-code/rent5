@@ -27,3 +27,34 @@ main{max-width:1150px;margin:auto;padding:16px}footer{text-align:center;padding:
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .inline{display:inline}.error{border-color:#b91c1c;color:#b91c1c}
 .two>*{min-width:0}h1,h2,h3{overflow-wrap:anywhere}
+
+/* Home page */
+main{max-width:1400px}
+.hero{min-height:280px}
+.search{grid-template-columns:2fr 1fr auto;box-shadow:0 8px 24px #06285c1a}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.tiles a{background:#fff;border:1px solid var(--l);border-radius:14px;overflow:hidden;text-align:center;color:var(--n);font-weight:600;font-size:13px}
+.tiles a.on{border:2px solid var(--n)}.tiles img{width:100%;height:72px;object-fit:cover;display:block}.tiles span{display:block;padding:6px}
+.results{display:grid;grid-template-columns:230px minmax(0,1fr) 340px;gap:16px;align-items:start}
+.results h2{margin-top:0}
+.filters fieldset{border:0;padding:0;margin:10px 0 0}.filters fieldset label{margin:4px 0;color:var(--t)}
+#show-filters,.toggle{display:none}
+.mapside{position:sticky;top:12px}.mapside h3{margin-top:0}.mapside .map{height:70vh!important}
+.grid.list{grid-template-columns:minmax(0,1fr)}
+.card .view{display:none}.card .chips span{font-size:12px;padding:2px 8px;margin-top:6px}
+@media(min-width:600px){.list .card{display:grid;grid-template-columns:240px minmax(0,1fr)}.list .card img,.list .card .noimg{height:100%;min-height:170px}.list .card .view{display:inline-block;margin-top:8px}.list .fav{left:192px;right:auto}}
+.promo{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:16px}
+.bar{display:none}
+@media(max-width:1100px){.results{grid-template-columns:230px minmax(0,1fr)}.mapside{grid-column:1/-1;position:static}.mapside .map{height:320px!important}.list .card{grid-template-columns:200px minmax(0,1fr)}.list .fav{left:152px}}
+@media(max-width:760px){
+ header nav a:not(.btn){display:none}
+ .search,.results{grid-template-columns:minmax(0,1fr)}
+ .tiles{grid-template-columns:repeat(3,1fr)}
+ .filters .title,.filters .fields{display:none}.toggle{display:block;font-size:15px;font-weight:700;color:var(--n)}
+ #show-filters:checked~.fields{display:block}
+ body{padding-bottom:64px}
+ .bar{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;flex-wrap:nowrap;background:#fff;border-top:1px solid var(--l);padding:14px 4px;z-index:1000;font-size:13px}
+ .bar a{color:var(--n)}
+ #toast{bottom:76px}
+}
+.card>form{display:contents}
