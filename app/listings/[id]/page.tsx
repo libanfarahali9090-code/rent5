@@ -1,3 +1,4 @@
+import { Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,8 +10,8 @@ import Submit from "@/components/Submit";
 import { session } from "@/lib/supabase-server";
 import { eur, type Listing } from "@/lib/types";
 
-const ICONS: Record<string, string> = {
-  "Wi-Fi": "📶", AC: "❄️", Heating: "🔥", Kitchen: "🍳", Parking: "🚗", Garden: "🌿", Balcony: "🌇", "Pets allowed": "🐾",
+const ICONS: Record<string, LucideIcon> = {
+  "Wi-Fi": Wifi, AC: Snowflake, Heating: Flame, Kitchen: CookingPot, Parking: Car, Garden: Trees, Balcony: Sun, "Pets allowed": PawPrint,
 };
 
 type Props = { params: Promise<{ id: string }> };
@@ -46,7 +47,7 @@ export default async function Page({ params }: Props) {
           <div className="headline">
             <div className="row"><span><span className="price">{eur(l.price)}</span> / month</span><span className="badge">{l.published ? "Listed" : "Not visible"}</span></div>
             <h1>{l.title}</h1>
-            <p className="m">📍 {l.area}, {l.city}</p>
+            <p className="m"><MapPin /> {l.area}, {l.city}</p>
             <div className="stats">
               <div><b>{l.beds}</b>{l.beds === 1 ? "Bed" : "Beds"}</div>
               <div><b>{l.baths}</b>{l.baths === 1 ? "Bath" : "Baths"}</div>
@@ -65,7 +66,7 @@ export default async function Page({ params }: Props) {
           {l.amenities.length > 0 && (
             <>
               <h2 id="amenities">Amenities</h2>
-              <div className="amenities">{l.amenities.map((a) => <div key={a}><span aria-hidden="true">{ICONS[a]}</span>{a}</div>)}</div>
+              <div className="amenities">{l.amenities.map((a) => {const Icon = ICONS[a]; return <div key={a}><span aria-hidden="true">{Icon && <Icon />}</span>{a}</div>; })}</div>
             </>
           )}
 

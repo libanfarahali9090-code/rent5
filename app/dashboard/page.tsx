@@ -1,3 +1,4 @@
+import { CalendarDays, Headset, MapPin, PlusCircle, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { logOut, setBooking } from "@/app/actions";
 import Cards from "@/components/Cards";
@@ -81,7 +82,7 @@ export default async function Page() {
       </aside>
 
       <div className="content">
-        <h1>Welcome back, {name}! 👋</h1>
+        <h1>Welcome back, {name}!</h1>
         <p className="m">Here’s what’s happening with your rentals.</p>
 
         <div className="stats tiles4">
@@ -99,7 +100,7 @@ export default async function Page() {
                 {next.listings?.photos[0] ? <img src={next.listings.photos[0]} alt="" /> : <div className="noimg" />}
                 <div>
                   <h3>{next.listings?.title}</h3>
-                  <p className="m">📍 {next.listings?.area}, {next.listings?.city}</p>
+                  <p className="m"><MapPin /> {next.listings?.area}, {next.listings?.city}</p>
                   <span className="status approved">Confirmed</span>
                   <p>{day(next.move_in)} to {day(next.move_out)}</p>
                   <Link className="btn" href={`/listings/${next.listing_id}`}>View details</Link>{" "}
@@ -122,14 +123,14 @@ export default async function Page() {
         </div>
 
         <div className="row"><h2>Saved homes</h2><Link href="/saved">View all</Link></div>
-        <Cards items={saved.slice(0, 3)} empty={<>Tap ♡ on a home to save it.</>} />
+        <Cards items={saved.slice(0, 3)} empty={<>Tap the heart on a home to save it.</>} />
 
         <h2>Quick actions</h2>
         <div className="quick">
-          <Link className="box" href="/">🔍<br />Search homes</Link>
-          <Link className="box" href="/listings/new">➕<br />List property</Link>
-          <a className="box" href="#bookings">📅<br />Manage bookings</a>
-          <a className="box" href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ""}`}>🎧<br />Get support</a>
+          <Link className="box" href="/"><Search /><br />Search homes</Link>
+          <Link className="box" href="/listings/new"><PlusCircle /><br />List property</Link>
+          <a className="box" href="#bookings"><CalendarDays /><br />Manage bookings</a>
+          <a className="box" href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ""}`}><Headset /><br />Get support</a>
         </div>
         {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <p className="m">Support email: {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</p>}
 
@@ -138,7 +139,7 @@ export default async function Page() {
         <h2 id="listings">Your listings</h2>
         <Cards items={listings} empty={<Link href="/listings/new">Add your first listing</Link>} />
 
-        <div className="box safety"><b>🛡️ Stay safe</b><br />Never send money before you have seen the home and checked who the landlord is.</div>
+        <div className="box safety"><b><ShieldCheck /> Stay safe</b><br />Never send money before you have seen the home and checked who the landlord is.</div>
       </div>
     </div>
   );

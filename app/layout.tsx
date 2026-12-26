@@ -1,9 +1,11 @@
+import { House } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { logOut } from "@/app/actions";
 import Flash from "@/components/Flash";
 import { session } from "@/lib/supabase-server";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +20,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <html lang="en">
       <body>
         <header>
-          <Link className="logo" href="/">⌂ Rent<b>Space</b></Link>
+          <Link className="logo" href="/"><House /> Rent<b>Space</b></Link>
           <nav>
             {user ? (
               <>

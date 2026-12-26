@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { sendMessage } from "@/app/actions";
 import ChatScroll from "@/components/ChatScroll";
@@ -24,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ listing: stri
       <section className="box conversation">
         <Refresh />
         <header className="about">
-          <Link href="/messages" className="backlink" aria-label="Back to messages">←</Link>
+          <Link href="/messages" className="backlink" aria-label="Back to messages"><ArrowLeft /></Link>
           {home.data?.photos[0] ? <img src={home.data.photos[0]} alt="" /> : <span className="noimg" />}
           {home.data ? (
             <Link href={`/listings/${id}`}><b>{home.data.title}</b><span className="m">{home.data.area} · {eur(home.data.price)} / month</span></Link>

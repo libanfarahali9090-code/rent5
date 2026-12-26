@@ -30,12 +30,12 @@ export default function MapView({ pins = [], center, zoom = 12, onPick }: {
         if (p.lat == null || p.lng == null) continue;
         const a = document.createElement("a");
         a.href = `/listings/${p.id}`; a.textContent = `${p.title}: ${eur(p.price)} / month`;
-        new Marker().setLngLat([p.lng, p.lat]).setPopup(new Popup().setDOMContent(a)).addTo(map);
+        new Marker({ color: "#0f766e" }).setLngLat([p.lng, p.lat]).setPopup(new Popup().setDOMContent(a)).addTo(map);
       }
       if (pick.current) {
-        let marker: InstanceType<typeof Marker> | null = center ? new Marker().setLngLat(center).addTo(map) : null;
+        let marker: InstanceType<typeof Marker> | null = center ? new Marker({ color: "#0f766e" }).setLngLat(center).addTo(map) : null;
         map.on("click", (e) => {
-          if (marker) marker.setLngLat(e.lngLat); else marker = new Marker().setLngLat(e.lngLat).addTo(map);
+          if (marker) marker.setLngLat(e.lngLat); else marker = new Marker({ color: "#0f766e" }).setLngLat(e.lngLat).addTo(map);
           pick.current?.(e.lngLat.lat, e.lngLat.lng);
         });
       }

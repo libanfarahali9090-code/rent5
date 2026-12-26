@@ -1,3 +1,4 @@
+import { ArrowRight, Heart } from "lucide-react";
 import Link from "next/link";
 import { toggleFavorite } from "@/app/actions";
 import { eur, type Listing } from "@/lib/types";
@@ -18,14 +19,14 @@ export default async function Cards({ items, empty, className = "" }: { items: L
           <form action={toggleFavorite}>
             <input type="hidden" name="id" value={l.id} />
             <input type="hidden" name="saved" value={favs.has(l.id) ? "1" : "0"} />
-            <button className="fav" aria-label={favs.has(l.id) ? "Remove from saved" : "Save"}>{favs.has(l.id) ? "♥" : "♡"}</button>
+            <button className="fav" aria-label={favs.has(l.id) ? "Remove from saved" : "Save"}><Heart fill={favs.has(l.id) ? "currentColor" : "none"} /></button>
           </form>
           <div>
             <span className="price">{eur(l.price)}</span> / month
             <h3><Link href={`/listings/${l.id}`}>{l.title}</Link></h3>
             <div className="m">{l.area}, {l.city} · {l.beds} bed · {l.baths} bath · {l.size} m²</div>
             <div className="chips">{l.amenities.slice(0, 4).map((a) => <span key={a}>{a}</span>)}</div>
-            <Link className="btn view" href={`/listings/${l.id}`}>View details →</Link>
+            <Link className="btn view" href={`/listings/${l.id}`}>View details <ArrowRight /></Link>
           </div>
         </article>
       ))}

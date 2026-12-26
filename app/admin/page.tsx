@@ -1,3 +1,4 @@
+import { CircleCheck, MapPin } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { dismissReports, setBlocked } from "@/app/actions";
@@ -68,7 +69,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <Thumb src={h.photos[0]} />
         <div>
           <h3><Link href={`/listings/${h.id}`}>{h.title}</Link></h3>
-          <p className="m">📍 {h.area} · €{h.price}/month · <State h={h} /> · {group.length} report{group.length > 1 ? "s" : ""}</p>
+          <p className="m"><MapPin /> {h.area} · €{h.price}/month · <State h={h} /> · {group.length} report{group.length > 1 ? "s" : ""}</p>
           {group.map((r) => (
             <blockquote key={r.id}>{r.reason}<small>{r.profiles?.name} · {day(r.created_at)}</small></blockquote>
           ))}
@@ -114,7 +115,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         </div>
 
         <h2 id="reports">Reports to review</h2>
-        {open.length === 0 ? <div className="box">✅ Nothing to review.</div> : open.map(card)}
+        {open.length === 0 ? <div className="box"><CircleCheck /> Nothing to review.</div> : open.map(card)}
         {handled.length > 0 && <details><summary>Hidden after reports ({handled.length})</summary>{handled.map(card)}</details>}
 
         <h2 id="all">All listings</h2>

@@ -1,3 +1,4 @@
+import { ArrowRight, ChevronDown, Flag, CalendarRange, MessageCircle, Search } from "lucide-react";
 import Link from "next/link";
 import Cards from "@/components/Cards";
 import MapView from "@/components/Map";
@@ -41,7 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
       <form id="search" action="/" className="box search" key={"s" + JSON.stringify(s)}>
         <label>Where do you want to live?<input name="q" defaultValue={s.q} placeholder="Area, e.g. Ruzafa" /></label>
         <label>Property type<select name="type" defaultValue={s.type ?? ""}><option value="">All types</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
-        <button className="btn">Search properties</button>
+        <button className="btn cta"><Search /> Search properties</button>
       </form>
 
       <nav className="tiles" aria-label="Property types">
@@ -55,7 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
       <div className="results" id="results">
         <aside className="box filters" key={"f" + JSON.stringify(s)}>
           <input type="checkbox" id="show-filters" />
-          <div className="row"><label htmlFor="show-filters" className="toggle">Filters ▾</label><b className="title">Filters</b><Link href="/">Clear all</Link></div>
+          <div className="row"><label htmlFor="show-filters" className="toggle">Filters <ChevronDown /></label><b className="title">Filters</b><Link href="/">Clear all</Link></div>
           <div className="fields stack">
             <label>Minimum price (€)<input form="search" name="min" type="number" min="0" defaultValue={s.min} /></label>
             <label>Maximum price (€)<input form="search" name="max" type="number" min="1" defaultValue={s.max} /></label>
@@ -81,9 +82,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Que
         </aside>
       </div>
 
+      <section className="trust" aria-label="Renting with RentSpace">
+        <div className="box"><MessageCircle /><h3>Ask before you visit</h3><p>Message the landlord on the site and agree a time to see the home.</p></div>
+        <div className="box"><CalendarRange /><h3>Monthly lets</h3><p>Request stays of more than 31 days and up to 12 months.</p></div>
+        <div className="box"><Flag /><h3>Report a listing</h3><p>Something looks wrong? Report it, and an administrator can hide it.</p></div>
+      </section>
+
       <section className="box promo">
         <span><b>Have a place to rent?</b><br />List it in a few minutes.</span>
-        <Link className="btn" href="/listings/new">List your property →</Link>
+        <Link className="btn" href="/listings/new">List your property <ArrowRight /></Link>
       </section>
     </>
   );
