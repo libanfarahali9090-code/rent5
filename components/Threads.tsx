@@ -28,7 +28,7 @@ export default async function Threads({ active }: { active?: string }) {
             <span className="m">{m.listings?.title}</span>
             <span>{m.sender_id === user?.id ? "You: " : ""}{m.body}</span>
           </span>
-          <small>{new Date(m.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/Madrid" })}</small>
+          <small>{new Date(m.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Addis_Ababa" })}</small>
         </Link>
       ))}
     </nav>

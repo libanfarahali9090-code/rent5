@@ -4,7 +4,7 @@ import { logOut, setBooking } from "@/app/actions";
 import Cards from "@/components/Cards";
 import Submit from "@/components/Submit";
 import { requireUser } from "@/lib/supabase-server";
-import type { Booking, Listing, Message } from "@/lib/types";
+import { BOOKING_ENABLED, type Booking, type Listing, type Message } from "@/lib/types";
 
 export const metadata = { title: "Dashboard" };
 
@@ -45,7 +45,6 @@ export default async function Page() {
   const today = new Date().toISOString().slice(0, 10);
   const confirmed = all.filter((b) => b.status === "approved" && b.move_out >= today).sort((a, b) => a.move_in.localeCompare(b.move_in));
   const next = confirmed[0];
-  const waiting = got.filter((b) => b.status === "requested").length;
 
   const rows = (list: Booking[], owner: boolean) => list.length === 0 ? <div className="box">None yet.</div> : list.map((b) => (
     <div className="box row" key={b.id}>
@@ -71,7 +70,7 @@ export default async function Page() {
         </div>
         <nav aria-label="Dashboard">
           <Link href="/dashboard" className="on">Dashboard</Link>
-          <a href="#bookings">Bookings</a>
+          {BOOKING_ENABLED && <a href="#bookings">Bookings</a>}
           <Link href="/saved">Favorites</Link>
           <Link href="/messages">Messages</Link>
           <a href="#listings">My listings</a>
@@ -86,13 +85,14 @@ export default async function Page() {
         <p className="m">Here’s what’s happening with your rentals.</p>
 
         <div className="stats tiles4">
-          <a className="box" href="#bookings"><b>{confirmed.length}</b>Confirmed bookings</a>
+          <a className="box" href="#listings"><b>{listings.length}</b>Your listings</a>
           <Link className="box" href="/saved"><b>{saved.length}</b>Saved homes</Link>
           <Link className="box" href="/messages"><b>{threads.size}</b>Conversations</Link>
-          <a className="box" href="#bookings"><b>{waiting}</b>Requests to answer</a>
+          <a className="box" href="#listings"><b>{listings.filter((l) => l.published && !l.blocked).length}</b>Visible to everyone</a>
         </div>
 
         <div className="cols2">
+          {BOOKING_ENABLED && (
           <section className="box">
             <h2>Next booking</h2>
             {next ? (
@@ -109,6 +109,7 @@ export default async function Page() {
               </div>
             ) : <p>No confirmed booking yet. <Link href="/">Browse homes</Link></p>}
           </section>
+          )}
 
           <section className="box">
             <div className="row"><h2>Messages</h2><Link href="/messages">View all</Link></div>
@@ -129,13 +130,17 @@ export default async function Page() {
         <div className="quick">
           <Link className="box" href="/"><Search /><br />Search homes</Link>
           <Link className="box" href="/listings/new"><PlusCircle /><br />List property</Link>
-          <a className="box" href="#bookings"><CalendarDays /><br />Manage bookings</a>
+          <Link className="box" href="/messages"><CalendarDays /><br />Enquiries</Link>
           <a className="box" href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ""}`}><Headset /><br />Get support</a>
         </div>
         {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <p className="m">Support email: {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</p>}
 
-        <h2 id="bookings">Requests for your homes</h2>{rows(got, true)}
-        <h2>Your booking requests</h2>{rows(sent, false)}
+        {BOOKING_ENABLED && (
+          <>
+            <h2 id="bookings">Requests for your homes</h2>{rows(got, true)}
+            <h2>Your booking requests</h2>{rows(sent, false)}
+          </>
+        )}
         <h2 id="listings">Your listings</h2>
         <Cards items={listings} empty={<Link href="/listings/new">Add your first listing</Link>} />
 

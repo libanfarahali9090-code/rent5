@@ -3,62 +3,75 @@ import { CircleUser, Heart, House, LayoutDashboard, LogOut, Menu, MessageCircle,
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { logOut } from "@/app/actions";
+import { logOut, setLanguage } from "@/app/actions";
+import type { Locale, Text } from "@/lib/i18n";
 
-export function Header({ signedIn, admin }: { signedIn: boolean; admin: boolean }) {
+function Language({ locale, t }: { locale: Locale; t: Text }) {
+  return (
+    <form action={setLanguage}>
+      <input type="hidden" name="lang" value={locale === "am" ? "en" : "am"} />
+      <button className="lang">{t.other}</button>
+    </form>
+  );
+}
+
+export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admin: boolean; t: Text; locale: Locale }) {
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   // Close the phone menu after moving to another page
   useEffect(() => { if (menu.current) menu.current.open = false; }, [path]);
 
-  const links = [
-    { href: "/", label: "Home", Icon: House },
-    { href: "/saved", label: "Saved", Icon: Heart },
-    { href: "/messages", label: "Messages", Icon: MessageCircle },
-    ...(signedIn ? [{ href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard }] : []),
-    ...(admin ? [{ href: "/admin", label: "Admin", Icon: Shield }] : []),
+  const item = (href: string, label: string, icon?: React.ReactNode) => (
+    <Link key={href} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}>{icon}{label}</Link>
+  );
+  const browse = [
+    item("/properties", t.explore), item("/rooms", t.rooms), item("/apartments", t.apartments),
+    item("/houses", t.houses), item("/commercial", t.commercial),
   ];
-  const items = links.map(({ href, label, Icon }) => (
-    <Link key={href} href={href} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}><Icon />{label}</Link>
-  ));
+  const mine = signedIn ? [
+    item("/saved", t.saved, <Heart />), item("/messages", t.messages, <MessageCircle />),
+    item("/dashboard", t.dashboard, <LayoutDashboard />), ...(admin ? [item("/admin", t.admin, <Shield />)] : []),
+  ] : [];
   const account = signedIn ? (
-    <form action={logOut}><button className="btn alt"><LogOut /> Log out</button></form>
+    <form action={logOut}><button className="btn alt"><LogOut /> {t.logout}</button></form>
   ) : (
-    <><Link className="btn alt" href="/login">Log in</Link><Link className="btn" href="/signup">Sign up</Link></>
+    <><Link className="btn alt" href="/login">{t.login}</Link><Link className="btn alt" href="/signup">{t.signup}</Link></>
   );
 
   return (
     <header className="top">
       <Link className="logo" href="/"><i><House /></i><span>Rent<b>Space</b></span></Link>
-      <nav className="links" aria-label="Menu">{items}</nav>
+      <nav className="links" aria-label={t.menu}>{browse}</nav>
       <div className="actions">
-        {account}
-        <Link className="btn cta" href="/listings/new"><Plus /> List property</Link>
+        <Language locale={locale} t={t} />
+        {signedIn ? <Link className="btn alt" href="/dashboard"><CircleUser /> {t.dashboard}</Link> : account}
+        <Link className="btn" href="/listings/new"><Plus /> {t.list}</Link>
       </div>
       <details className="menu" ref={menu}>
-        <summary aria-label="Open menu"><Menu /></summary>
+        <summary aria-label={t.menu}><Menu /></summary>
         <div>
-          <nav aria-label="Menu">{items}</nav>
-          <Link className="btn cta" href="/listings/new"><Plus /> List property</Link>
+          <nav aria-label={t.menu}>{browse}{mine}</nav>
+          <Link className="btn" href="/listings/new"><Plus /> {t.list}</Link>
           {account}
+          <Language locale={locale} t={t} />
         </div>
       </details>
     </header>
   );
 }
 
-export function BottomBar({ signedIn }: { signedIn: boolean }) {
+export function BottomBar({ signedIn, t }: { signedIn: boolean; t: Text }) {
   const path = usePathname();
   const items = [
-    { href: "/", label: "Home", Icon: House },
-    { href: "/#results", label: "Search", Icon: Search },
-    { href: "/saved", label: "Saved", Icon: Heart },
-    { href: "/messages", label: "Messages", Icon: MessageCircle },
-    { href: signedIn ? "/dashboard" : "/login", label: "Account", Icon: CircleUser },
+    { href: "/", label: t.home, Icon: House },
+    { href: "/properties", label: t.search, Icon: Search },
+    { href: "/saved", label: t.saved, Icon: Heart },
+    { href: "/messages", label: t.messages, Icon: MessageCircle },
+    { href: signedIn ? "/dashboard" : "/login", label: t.account, Icon: CircleUser },
   ];
   return (
-    <nav className="bar" aria-label="Main">
-      {items.map(({ href, label, Icon }) => <Link key={label} href={href} className={path === href ? "on" : ""}><Icon />{label}</Link>)}
+    <nav className="bar" aria-label={t.menu}>
+      {items.map(({ href, label, Icon }) => <Link key={href} href={href} className={path === href ? "on" : ""}><Icon />{label}</Link>)}
     </nav>
   );
 }

@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         <Thumb src={h.photos[0]} />
         <div>
           <h3><Link href={`/listings/${h.id}`}>{h.title}</Link></h3>
-          <p className="m"><MapPin /> {h.area} · €{h.price}/month · <State h={h} /> · {group.length} report{group.length > 1 ? "s" : ""}</p>
+          <p className="m"><MapPin /> {h.area} · ETB {h.price.toLocaleString("en")}/month · <State h={h} /> · {group.length} report{group.length > 1 ? "s" : ""}</p>
           {group.map((r) => (
             <blockquote key={r.id}>{r.reason}<small>{r.profiles?.name} · {day(r.created_at)}</small></blockquote>
           ))}
@@ -168,7 +168,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
               <Thumb src={h.photos[0]} />
               <div>
                 <Link href={`/listings/${h.id}`}>{h.title}</Link>
-                <span className="m">{h.area} · €{h.price} · {h.profiles?.name}</span>
+                <span className="m">{h.area} · ETB {h.price.toLocaleString("en")} · {h.profiles?.name}</span>
                 <State h={h} />
               </div>
               <Toggle id={h.id} blocked={h.blocked} />

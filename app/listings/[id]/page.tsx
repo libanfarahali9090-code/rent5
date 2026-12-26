@@ -1,4 +1,4 @@
-import { Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
+import { Droplet, Shield, Sofa, Zap, Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,9 +8,10 @@ import Gallery from "@/components/Gallery";
 import MapView from "@/components/Map";
 import Submit from "@/components/Submit";
 import { session } from "@/lib/supabase-server";
-import { eur, type Listing } from "@/lib/types";
+import { BOOKING_ENABLED, money, type Listing } from "@/lib/types";
 
 const ICONS: Record<string, LucideIcon> = {
+  Furnished: Sofa, Water: Droplet, Electricity: Zap, Security: Shield,
   "Wi-Fi": Wifi, AC: Snowflake, Heating: Flame, Kitchen: CookingPot, Parking: Car, Garden: Trees, Balcony: Sun, "Pets allowed": PawPrint,
 };
 
@@ -24,7 +25,7 @@ const load = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { listing: l } = await load((await params).id);
-  return l ? { title: l.title, description: `${l.type} in ${l.area}, ${l.city}: ${eur(l.price)} per month`,
+  return l ? { title: l.title, description: `${l.type} in ${l.area}, ${l.city}: ${money(l.price)} per month`,
     openGraph: { images: l.photos.slice(0, 1) } } : {};
 }
 
@@ -33,7 +34,6 @@ export default async function Page({ params }: Props) {
   if (!l) notFound();
   const mine = user?.id === l.owner_id;
   const id = <input type="hidden" name="listing_id" value={l.id} />;
-  const deposit = l.type === "Commercial" ? l.price * 2 : l.price;
   const host = l.profiles?.name ?? "Landlord";
   const hasMap = l.lat != null && l.lng != null;
   return (
@@ -45,7 +45,7 @@ export default async function Page({ params }: Props) {
           <Gallery photos={l.photos} title={l.title} />
 
           <div className="headline">
-            <div className="row"><span><span className="price">{eur(l.price)}</span> / month</span><span className="badge">{l.published ? "Listed" : "Not visible"}</span></div>
+            <div className="row"><span><span className="price">{money(l.price)}</span> / month</span><span className="badge">{l.published ? "Listed" : "Not visible"}</span></div>
             <h1>{l.title}</h1>
             <p className="m"><MapPin /> {l.area}, {l.city}</p>
             <div className="stats">
@@ -61,7 +61,7 @@ export default async function Page({ params }: Props) {
 
           <h2 id="overview">Overview</h2>
           <p className="bubble">{l.description || "No description yet."}</p>
-          <p className="m">Rent reference index: {l.reference_index || "not provided"}<br />Property ID / registry number: {l.registry_number || "not provided"}</p>
+          {l.registry_number && <p className="m">Property reference: {l.registry_number}</p>}
 
           {l.amenities.length > 0 && (
             <>
@@ -85,19 +85,19 @@ export default async function Page({ params }: Props) {
         </section>
 
         <aside className="box panel" id="book">
-          <div className="row"><span><span className="price">{eur(l.price)}</span> / month</span></div>
-          <div className="row"><span>Monthly rent</span><b>{eur(l.price)}</b></div>
-          <div className="row"><span>Legal deposit</span><b>{eur(deposit)}</b></div>
-          <div className="row total"><span>First payment (estimate)</span><b>{eur(l.price + deposit)}</b></div>
+          <div className="row"><span><span className="price">{money(l.price)}</span> / month</span></div>
+          <p className="m">Agree the advance payment and other terms with the landlord, in a written contract.</p>
           {mine ? (
             <div className="stack">
               <Link className="btn wide" href={`/listings/${l.id}/edit`}>Edit listing</Link>
               <form action={deleteListing}><input type="hidden" name="id" value={l.id} /><Submit className="btn alt wide" confirmText="Delete this listing?">Delete</Submit></form>
             </div>
           ) : !user ? (
-            <Link className="btn wide" href="/login">Log in to book or message</Link>
+            <Link className="btn wide" href="/login">Log in to contact the landlord</Link>
           ) : (
             <>
+              {BOOKING_ENABLED && (
+              <>
               <form action={requestBooking} className="stack">{id}
                 <div className="dates">
                   <label>Move-in<input type="date" name="move_in" required /></label>
@@ -106,10 +106,12 @@ export default async function Page({ params }: Props) {
                 <label>Why do you need a temporary home?<input name="reason" minLength={3} maxLength={500} required /></label>
                 <Submit className="btn wide">Request to book</Submit>
               </form>
+              </>
+              )}
               <p className="m">No payment is taken on this site. Never send money before you have seen the home.</p>
               <form action={sendMessage} className="stack">{id}<input type="hidden" name="renter_id" value={user.id} />
                 <label>Message the landlord<textarea name="body" maxLength={2000} required /></label>
-                <Submit className="btn alt wide">Contact landlord</Submit>
+                <Submit className="btn wide">Contact landlord</Submit>
               </form>
               <details><summary>Report listing</summary>
                 <form action={report} className="stack">{id}<label>What is wrong?<input name="reason" minLength={3} maxLength={500} required /></label><Submit className="btn alt">Send report</Submit></form>

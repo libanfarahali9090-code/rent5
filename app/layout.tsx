@@ -4,42 +4,54 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Flash from "@/components/Flash";
 import { BottomBar, Header } from "@/components/Nav";
+import { getText } from "@/lib/locale";
 import { session } from "@/lib/supabase-server";
-import "@fontsource-variable/plus-jakarta-sans";
+import { CITIES } from "@/lib/types";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/playfair-display";
+import "@fontsource-variable/noto-sans-ethiopic";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "RentSpace: rentals in Valencia", template: "%s | RentSpace" },
-  description: "Find monthly rentals in Valencia. Rooms, studios, apartments and houses.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title: { default: "RentSpace: property for rent in Ethiopia", template: "%s | RentSpace" },
+  description: "Find rooms, apartments, houses and commercial space for rent across Ethiopia.",
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { db, user } = await session();
+  const { t, locale } = await getText();
   const admin = user ? (await db.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()).data?.is_admin : false;
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>
-        <Header signedIn={!!user} admin={!!admin} />
+        <div className="announce">{t.announce}</div>
+        <Header signedIn={!!user} admin={!!admin} t={t} locale={locale} />
         <main><Suspense><Flash /></Suspense>{children}</main>
         <footer className="foot">
           <div className="cols">
             <div>
               <Link className="logo" href="/"><i><House /></i><span>Rent<b>Space</b></span></Link>
-              <p>Monthly rentals in Valencia: rooms, studios, apartments and houses.</p>
+              <p>{t.footerText}</p>
             </div>
-            <nav aria-label="Explore"><h3>Explore</h3>
-              <Link href="/?type=Room#results">Rooms</Link><Link href="/?type=Apartment#results">Apartments</Link>
-              <Link href="/?type=House#results">Houses</Link><Link href="/?type=Studio#results">Studios</Link>
+            <nav aria-label={t.explore}><h3>{t.explore}</h3>
+              <Link href="/rooms">{t.rooms}</Link><Link href="/apartments">{t.apartments}</Link><Link href="/houses">{t.houses}</Link>
+              <Link href="/shared-rooms">{t.sharedRooms}</Link><Link href="/studios">{t.studios}</Link><Link href="/commercial">{t.commercial}</Link>
             </nav>
-            <nav aria-label="Your account"><h3>Your account</h3>
-              <Link href={user ? "/dashboard" : "/login"}>{user ? "Dashboard" : "Log in"}</Link>
-              <Link href="/listings/new">List property</Link><Link href="/saved">Saved homes</Link><Link href="/messages">Messages</Link>
+            <nav aria-label={t.cities}><h3>{t.cities}</h3>
+              {CITIES.slice(0, 5).map((c) => <Link key={c.slug} href={`/ethiopia/${c.slug}`}>{locale === "am" ? c.am : c.name}</Link>)}
             </nav>
-            <nav aria-label="Legal"><h3>Legal</h3><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></nav>
+            <nav aria-label={t.company}><h3>{t.company}</h3>
+              <Link href="/about">{t.about}</Link><Link href="/how-it-works">{t.howNav}</Link><Link href="/contact">{t.contact}</Link>
+            </nav>
+            <nav aria-label={t.support}><h3>{t.support}</h3>
+              <Link href="/help">{t.help}</Link><Link href="/faq">{t.faqNav}</Link><Link href="/safety">{t.safety}</Link>
+              <Link href="/rental-guidelines">{t.guidelines}</Link><Link href="/privacy">{t.privacy}</Link><Link href="/terms">{t.terms}</Link>
+            </nav>
           </div>
           <p className="copy">© {new Date().getFullYear()} RentSpace</p>
         </footer>
-        <BottomBar signedIn={!!user} />
+        <BottomBar signedIn={!!user} t={t} />
       </body>
     </html>
   );

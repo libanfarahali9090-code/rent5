@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { saveListing } from "@/app/actions";
 import MapView from "@/components/Map";
 import { browser } from "@/lib/supabase-browser";
-import { AMENITIES, TYPES, type Listing } from "@/lib/types";
+import { AMENITIES, CITIES, TYPES, type Listing } from "@/lib/types";
 
 // Resize in the browser to save storage space; this also strips location metadata from photos
 async function upload(file: File, userId: string) {
@@ -22,6 +22,7 @@ async function upload(file: File, userId: string) {
 
 export default function Editor({ listing: l, userId }: { listing?: Listing; userId: string }) {
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(l?.lat != null && l.lng != null ? { lat: l.lat, lng: l.lng } : null);
+  const [city, setCity] = useState(CITIES.find((c) => c.name === l?.city) ?? CITIES[0]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -74,14 +75,16 @@ export default function Editor({ listing: l, userId }: { listing?: Listing; user
         {field("title", "Title", { minLength: 3, maxLength: 120, placeholder: "e.g. Bright apartment near the river" })}
         <div className="fieldrow">
           <label>Property type<select name="type" defaultValue={l?.type}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
-          {field("area", "Neighbourhood", { placeholder: "e.g. Ruzafa" })}
+          <label>City<select name="city" value={city.name} onChange={(e) => setCity(CITIES.find((c) => c.name === e.target.value)!)}>{CITIES.map((c) => <option key={c.slug}>{c.name}</option>)}</select></label>
+          {field("area", "Sub-city or neighbourhood", { placeholder: "e.g. Bole", list: "areas" })}
+          <datalist id="areas">{city.areas.map((a) => <option key={a} value={a} />)}</datalist>
         </div>
       </section>
 
       <section className="box">
         <h2><i>2</i> Price and size</h2>
         <div className="fieldrow">
-          {field("price", "Monthly rent (€)", { type: "number", min: 1, max: 100000 })}
+          {field("price", "Monthly rent (ETB)", { type: "number", min: 1, max: 100000 })}
           {field("size", "Size (m²)", { type: "number", min: 1 })}
           {field("beds", "Bedrooms", { type: "number", min: 0, max: 50 })}
           {field("baths", "Bathrooms", { type: "number", min: 0, max: 50 })}
@@ -119,18 +122,15 @@ export default function Editor({ listing: l, userId }: { listing?: Listing; user
       <section className="box">
         <h2><i>5</i> Location</h2>
         <p className="m">Tap the map to mark the approximate location (optional). {pin ? "✓ Location marked." : ""}</p>
-        <MapView center={l?.lat != null && l.lng != null ? [l.lng, l.lat] : undefined} onPick={(lat, lng) => setPin({ lat, lng })} />
+        <MapView center={l?.lat != null && l.lng != null ? [l.lng, l.lat] : undefined} start={city.center} onPick={(lat, lng) => setPin({ lat, lng })} />
         <input type="hidden" name="lat" value={pin?.lat ?? ""} />
         <input type="hidden" name="lng" value={pin?.lng ?? ""} />
       </section>
 
       <section className="box">
-        <h2><i>6</i> Legal details and visibility</h2>
-        <p className="m">Rental ads in Spain may have to show these. Add them if they apply to your home.</p>
-        <div className="fieldrow">
-          {field("reference_index", "Rent reference index (optional)", { required: false })}
-          {field("registry_number", "Property ID / registry number (optional)", { required: false })}
-        </div>
+        <h2><i>6</i> Reference and visibility</h2>
+        <input type="hidden" name="reference_index" value={l?.reference_index ?? ""} />
+        {field("registry_number", "Property or title reference (optional)", { required: false })}
         <label><input type="checkbox" name="published" defaultChecked={l?.published ?? true} /> Visible to everyone</label>
       </section>
 

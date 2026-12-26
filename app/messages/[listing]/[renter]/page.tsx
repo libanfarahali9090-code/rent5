@@ -6,7 +6,7 @@ import Refresh from "@/components/Refresh";
 import Submit from "@/components/Submit";
 import Threads from "@/components/Threads";
 import { requireUser } from "@/lib/supabase-server";
-import { eur, type Message } from "@/lib/types";
+import { money, type Message } from "@/lib/types";
 
 export const metadata = { title: "Conversation" };
 export default async function Page({ params }: { params: Promise<{ listing: string; renter: string }> }) {
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ listing: stri
     db.from("listings").select("title,area,price,photos").eq("id", id).maybeSingle(),
   ]);
   const list = (messages.data ?? []) as Message[];
-  const time = (d: string) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
+  const time = (d: string) => new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" });
   return (
     <div className="inbox open">
       <Threads active={`${listing}/${renter}`} />
@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ listing: stri
           <Link href="/messages" className="backlink" aria-label="Back to messages"><ArrowLeft /></Link>
           {home.data?.photos[0] ? <img src={home.data.photos[0]} alt="" /> : <span className="noimg" />}
           {home.data ? (
-            <Link href={`/listings/${id}`}><b>{home.data.title}</b><span className="m">{home.data.area} · {eur(home.data.price)} / month</span></Link>
+            <Link href={`/listings/${id}`}><b>{home.data.title}</b><span className="m">{home.data.area} · {money(home.data.price)} / month</span></Link>
           ) : <b>Listing no longer available</b>}
         </header>
         <ChatScroll count={list.length}>

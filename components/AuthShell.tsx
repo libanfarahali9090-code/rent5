@@ -4,7 +4,7 @@ export default function AuthShell({ title, intro, children }: { title: string; i
     <div className="auth">
       <div className="art">
         <p>Find your space.<br />Feel at home.</p>
-        <span>Rooms, apartments and houses in Valencia.</span>
+        <span>Rooms, apartments and houses across Ethiopia.</span>
       </div>
       <div className="pane">
         <h1>{title}</h1>

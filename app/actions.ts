@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, server } from "@/lib/supabase-server";
-import { AMENITIES, CITY, TYPES } from "@/lib/types";
+import { AMENITIES, BOOKING_ENABLED, CITIES, TYPES } from "@/lib/types";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (path: string, error: string): never => redirect(`${path}?error=${encodeURIComponent(error)}`);
@@ -63,6 +63,7 @@ export async function requestBooking(f: FormData) {
   const { db } = await requireUser();
   const listing_id = Number(f.get("listing_id"));
   const page = `/listings/${listing_id}`;
+  if (!BOOKING_ENABLED) back(page, "Online booking is not open yet. Please message the landlord.");
   const move_in = text(f, "move_in"), move_out = text(f, "move_out");
   const limit = new Date(move_in); limit.setUTCFullYear(limit.getUTCFullYear() + 1);
   if (!((Date.parse(move_out) - Date.parse(move_in)) / 864e5 > 31) || new Date(move_out) > limit)
@@ -118,8 +119,10 @@ export async function saveListing(id: number | null, f: FormData, photos: string
   const type = text(f, "type");
   if (!TYPES.includes(type as (typeof TYPES)[number])) return "Choose a property type.";
   if (photos.some((p) => !p.startsWith(`${photoPrefix()}${user.id}/`))) return "Invalid photo address.";
+  const city = CITIES.find((c) => c.name === text(f, "city"))?.name;
+  if (!city) return "Choose a city.";
   const row = {
-    title: text(f, "title"), type, city: CITY, area: text(f, "area"), price: num("price"), beds: num("beds"),
+    title: text(f, "title"), type, city, area: text(f, "area"), price: num("price"), beds: num("beds"),
     baths: num("baths"), size: num("size"), description: text(f, "description"),
     amenities: f.getAll("amenities").map(String).filter((a) => (AMENITIES as readonly string[]).includes(a)),
     reference_index: text(f, "reference_index"), registry_number: text(f, "registry_number"),
@@ -144,4 +147,10 @@ export async function deleteListing(f: FormData) {
   const gone = paths(data?.photos ?? []);
   if (gone.length) await db.storage.from("photos").remove(gone);
   note("/dashboard", "Listing deleted.");
+}
+
+export async function setLanguage(f: FormData) {
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("lang", text(f, "lang") === "am" ? "am" : "en", { maxAge: 31536000, sameSite: "lax", path: "/" });
+  revalidatePath("/", "layout");
 }
