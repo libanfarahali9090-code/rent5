@@ -1,0 +1,48 @@
+"use client";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { useEffect, useRef } from "react";
+import { CENTER, eur } from "@/lib/types";
+
+export type Pin = { id: number; title: string; price: number; lat: number | null; lng: number | null };
+
+export default function MapView({ pins = [], center, zoom = 12, onPick }: {
+  pins?: Pin[]; center?: [number, number]; zoom?: number; onPick?: (lat: number, lng: number) => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const pick = useRef(onPick);
+  pick.current = onPick;
+  const key = JSON.stringify([pins, center, zoom]);
+
+  useEffect(() => {
+    let cancelled = false, remove = () => {};
+    import("maplibre-gl").then(({ Map, Marker, Popup, setWorkerUrl }) => {
+      if (cancelled || !el.current) return;
+      setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+      const map = new Map({
+        container: el.current, center: center ?? CENTER, zoom,
+        style: { version: 8,
+          sources: { osm: { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256,
+            maxzoom: 19, attribution: "© OpenStreetMap contributors" } },
+          layers: [{ id: "osm", type: "raster", source: "osm" }] },
+      });
+      remove = () => map.remove();
+      for (const p of pins) {
+        if (p.lat == null || p.lng == null) continue;
+        const a = document.createElement("a");
+        a.href = `/listings/${p.id}`; a.textContent = `${p.title}: ${eur(p.price)} / month`;
+        new Marker().setLngLat([p.lng, p.lat]).setPopup(new Popup().setDOMContent(a)).addTo(map);
+      }
+      if (pick.current) {
+        let marker: InstanceType<typeof Marker> | null = center ? new Marker().setLngLat(center).addTo(map) : null;
+        map.on("click", (e) => {
+          if (marker) marker.setLngLat(e.lngLat); else marker = new Marker().setLngLat(e.lngLat).addTo(map);
+          pick.current?.(e.lngLat.lat, e.lngLat.lng);
+        });
+      }
+    }).catch(console.error);
+    return () => { cancelled = true; remove(); };
+    // The map is rebuilt only when its data changes
+  }, [key]);
+
+  return <div ref={el} className="map" style={{ height: 280 }} />;
+}

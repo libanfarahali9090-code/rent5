@@ -1,0 +1,131 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser, server } from "@/lib/supabase-server";
+import { AMENITIES, CITY, TYPES } from "@/lib/types";
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const back = (path: string, error: string): never => redirect(`${path}?error=${encodeURIComponent(error)}`);
+const note = (path: string, msg: string): never => redirect(`${path}?note=${encodeURIComponent(msg)}`);
+const site = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+export async function signUp(f: FormData) {
+  const db = await server();
+  const password = text(f, "password");
+  if (password.length < 8) back("/signup", "Use at least 8 characters.");
+  const { data, error } = await db.auth.signUp({ email: text(f, "email"), password,
+    options: { data: { name: text(f, "name") }, emailRedirectTo: `${site()}/auth/confirm` } });
+  if (error) back("/signup", error.message);
+  if (!data.session) note("/login", "Check your email to confirm your account.");
+  redirect("/");
+}
+export async function logIn(f: FormData) {
+  const db = await server();
+  const { error } = await db.auth.signInWithPassword({ email: text(f, "email"), password: text(f, "password") });
+  if (error) back("/login", error.message);
+  redirect("/dashboard");
+}
+export async function logOut() {
+  const db = await server();
+  await db.auth.signOut();
+  redirect("/");
+}
+export async function forgot(f: FormData) {
+  const db = await server();
+  const { error } = await db.auth.resetPasswordForEmail(text(f, "email"), { redirectTo: `${site()}/auth/confirm?next=/reset` });
+  if (error) back("/forgot", error.message);
+  note("/forgot", "If that account exists, a reset link is on its way.");
+}
+export async function resetPassword(f: FormData) {
+  const { db } = await requireUser();
+  const { error } = await db.auth.updateUser({ password: text(f, "password") });
+  if (error) back("/reset", error.message);
+  note("/dashboard", "Password changed.");
+}
+
+export async function toggleFavorite(f: FormData) {
+  const { db, user } = await requireUser();
+  const listing_id = Number(f.get("id"));
+  if (f.get("saved") === "1") await db.from("favorites").delete().eq("listing_id", listing_id).eq("user_id", user.id);
+  else await db.from("favorites").insert({ listing_id });
+  revalidatePath("/", "layout");
+}
+
+export async function requestBooking(f: FormData) {
+  const { db } = await requireUser();
+  const listing_id = Number(f.get("listing_id"));
+  const page = `/listings/${listing_id}`;
+  const move_in = text(f, "move_in"), move_out = text(f, "move_out");
+  const limit = new Date(move_in); limit.setUTCFullYear(limit.getUTCFullYear() + 1);
+  if (!((Date.parse(move_out) - Date.parse(move_in)) / 864e5 > 31) || new Date(move_out) > limit)
+    back(page, "A temporary let must be over 31 days and at most 12 months.");
+  const { error } = await db.from("bookings").insert({ listing_id, move_in, move_out, reason: text(f, "reason") });
+  if (error) back(page, error.message);
+  note("/dashboard", "Request sent.");
+}
+export async function setBooking(f: FormData) {
+  const { db } = await requireUser();
+  const { error } = await db.rpc("set_booking", { booking: Number(f.get("id")), new_status: text(f, "status") });
+  if (error) back("/dashboard", error.message);
+  revalidatePath("/dashboard");
+}
+export async function sendMessage(f: FormData) {
+  const { db } = await requireUser();
+  const listing_id = Number(f.get("listing_id")), renter_id = text(f, "renter_id");
+  const thread = `/messages/${listing_id}/${encodeURIComponent(renter_id)}`;
+  const { error } = await db.from("messages").insert({ listing_id, renter_id, body: text(f, "body") });
+  if (error) back(thread, error.message);
+  revalidatePath(thread);
+  redirect(thread);
+}
+export async function report(f: FormData) {
+  const { db } = await requireUser();
+  const listing_id = Number(f.get("listing_id"));
+  const { error } = await db.from("reports").insert({ listing_id, reason: text(f, "reason") });
+  if (error) back(`/listings/${listing_id}`, error.message);
+  note(`/listings/${listing_id}`, "Thank you. We will review it.");
+}
+export async function setBlocked(f: FormData) {
+  const { db } = await requireUser();
+  const { error } = await db.rpc("set_blocked", { listing: Number(f.get("id")), value: f.get("value") === "true" });
+  if (error) back("/admin", error.message);
+  revalidatePath("/admin");
+}
+
+const photoPrefix = () => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/photos/`;
+const paths = (urls: string[]) => urls.filter((u) => u.startsWith(photoPrefix())).map((u) => u.slice(photoPrefix().length));
+
+/** Returns an error message, or redirects to the saved listing */
+export async function saveListing(id: number | null, f: FormData, photos: string[]): Promise<string> {
+  const { db, user } = await requireUser();
+  const num = (k: string) => Number(f.get(k));
+  const type = text(f, "type");
+  if (!TYPES.includes(type as (typeof TYPES)[number])) return "Choose a property type.";
+  if (photos.some((p) => !p.startsWith(`${photoPrefix()}${user.id}/`))) return "Invalid photo address.";
+  const row = {
+    title: text(f, "title"), type, city: CITY, area: text(f, "area"), price: num("price"), beds: num("beds"),
+    baths: num("baths"), size: num("size"), description: text(f, "description"),
+    amenities: f.getAll("amenities").map(String).filter((a) => (AMENITIES as readonly string[]).includes(a)),
+    reference_index: text(f, "reference_index"), registry_number: text(f, "registry_number"),
+    lat: f.get("lat") ? num("lat") : null, lng: f.get("lng") ? num("lng") : null,
+    published: f.has("published"), ...(photos.length ? { photos } : {}),
+  };
+  let old: string[] = [];
+  if (id && photos.length) old = (await db.from("listings").select("photos").eq("id", id).single()).data?.photos ?? [];
+  const query = id ? db.from("listings").update(row).eq("id", id) : db.from("listings").insert(row);
+  const { data, error } = await query.select("id").single();
+  if (error) return error.message;
+  if (paths(old).length) await db.storage.from("photos").remove(paths(old));
+  revalidatePath("/", "layout");
+  redirect(`/listings/${data.id}`);
+}
+export async function deleteListing(f: FormData) {
+  const { db } = await requireUser();
+  const id = Number(f.get("id"));
+  const { data } = await db.from("listings").select("photos").eq("id", id).single();
+  const { error } = await db.from("listings").delete().eq("id", id);
+  if (error) back(`/listings/${id}`, "This listing has booking history. Edit it and untick 'Visible to everyone' instead.");
+  const gone = paths(data?.photos ?? []);
+  if (gone.length) await db.storage.from("photos").remove(gone);
+  note("/dashboard", "Listing deleted.");
+}
