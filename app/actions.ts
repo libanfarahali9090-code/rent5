@@ -98,16 +98,26 @@ export async function report(f: FormData) {
 export async function setBlocked(f: FormData) {
   const { db } = await requireUser();
   const { error } = await db.rpc("set_blocked", { listing: Number(f.get("id")), value: f.get("value") === "true" });
-  if (error) back("/admin", error.message);
-  revalidatePath("/admin");
+  if (error) back("/admin/properties", error.message);
+  revalidatePath("/", "layout");
+}
+export async function setBlockedMany(f: FormData) {
+  const { db } = await requireUser();
+  const value = f.get("value") === "true";
+  // The database checks permission for each one
+  for (const id of f.getAll("id").slice(0, 100).map(Number)) {
+    const { error } = await db.rpc("set_blocked", { listing: id, value });
+    if (error) back("/admin/properties", error.message);
+  }
+  revalidatePath("/", "layout");
 }
 
 export async function dismissReports(f: FormData) {
   const { db } = await requireUser();
   // Row rules let only admins delete; no deleted rows means it did not happen
   const { data, error } = await db.from("reports").delete().eq("listing_id", Number(f.get("id"))).select("id");
-  if (error || !data?.length) back("/admin", error?.message ?? "Nothing was dismissed. Refresh and try again.");
-  revalidatePath("/admin");
+  if (error || !data?.length) back("/admin/reports", error?.message ?? "Nothing was dismissed. Refresh and try again.");
+  revalidatePath("/admin", "layout");
 }
 
 const photoPrefix = () => `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/photos/`;
@@ -165,7 +175,7 @@ export async function reviewListing(f: FormData) {
   const { db } = await requireUser();
   const { error } = await db.rpc("review_listing", { listing: Number(f.get("id")), approve: f.get("decision") === "approve",
     reason: text(f, "reason"), seen: text(f, "seen") });
-  if (error) back("/admin", error.message);
+  if (error) back("/admin/approvals", error.message);
   revalidatePath("/", "layout");
 }
 export async function saveLocation(f: FormData) {

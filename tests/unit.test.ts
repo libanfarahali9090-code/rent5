@@ -1,3 +1,4 @@
+import { csvCell } from "../lib/csv.ts";
 import { cleanDetails } from "../lib/fields.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -17,4 +18,9 @@ test("Amharic has every English text", () => {
 test("only known details with valid values are kept", () => {
   const form: Record<string, string> = { d_floor: "3", d_living_rooms: "-1", d_house_type: "Villa", d_deposit: "20000", d_available_from: "soon" };
   assert.deepEqual(cleanDetails("Apartment", (k) => form[k] ?? ""), { floor: 3, deposit: 20000 });
+});
+
+test("CSV cells are quoted and cannot run as formulas", () => {
+  assert.equal(csvCell('a "b", c'), '"a ""b"", c"');
+  assert.equal(csvCell("=HYPERLINK(1)"), `"'=HYPERLINK(1)"`);
 });

@@ -1,24 +1,20 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import { saveLocation } from "@/app/actions";
+import PageHead from "@/components/PageHead";
 import Submit from "@/components/Submit";
-import { requireUser } from "@/lib/supabase-server";
+import { requireAdmin } from "@/lib/admin";
 import { CITIES } from "@/lib/types";
 
 export const metadata = { title: "Locations" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { db } = await requireUser();
-  const allowed = await db.rpc("is_admin");
-  if (allowed.data !== true) notFound();
+  const { db } = await requireAdmin();
   const { error } = await searchParams;
   const { data } = await db.from("locations").select("*").order("area");
   const rows = (data ?? []) as { id: number; city: string; area: string; active: boolean }[];
   return (
     <div className="places">
-      <p><Link href="/admin">← Admin centre</Link></p>
-      <h1>Neighbourhoods</h1>
-      <p className="m">These appear as suggestions when a landlord lists a home. Disabled ones are not suggested.</p>
+      <PageHead title="Categories & locations" group="Properties" note="Neighbourhoods are suggested when a landlord lists a home. Categories and cities are fixed for now." />
+      <h2>Neighbourhoods</h2>
       {error && <p className="box error" role="alert">{error}</p>}
       <form action={saveLocation} className="box find">
         <select name="city" aria-label="City">{CITIES.map((c) => <option key={c.slug}>{c.name}</option>)}</select>
