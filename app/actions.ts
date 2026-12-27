@@ -32,7 +32,7 @@ export async function logIn(f: FormData) {
   const db = await server();
   const { error } = await db.auth.signInWithPassword({ email: text(f, "email"), password: text(f, "password") });
   if (error) back("/login", friendly(error.message));
-  redirect("/dashboard");
+  redirect((await db.rpc("is_admin")).data === true ? "/admin" : "/dashboard");
 }
 export async function logOut() {
   const db = await server();

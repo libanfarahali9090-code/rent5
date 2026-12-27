@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   async redirects() {
-    return [["/register", "/signup"], ["/forgot-password", "/forgot"], ["/list-property", "/listings/new"]]
+    return [["/register", "/signup"], ["/forgot-password", "/forgot"], ["/list-property", "/listings/new"], ["/profile", "/dashboard"]]
       .map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async headers() {

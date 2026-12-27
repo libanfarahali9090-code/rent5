@@ -1,7 +1,6 @@
-import { CalendarDays, Headset, MapPin, PlusCircle, Search, ShieldCheck } from "lucide-react";
+import { MapPin, PlusCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { logOut, setBooking, setStatus } from "@/app/actions";
-import Cards from "@/components/Cards";
+import { setBooking, setStatus } from "@/app/actions";
 import Submit from "@/components/Submit";
 import { State } from "@/lib/status";
 import { requireUser } from "@/lib/supabase-server";
@@ -32,13 +31,12 @@ function Move({ id, status, label }: { id: number; status: string; label: string
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const { db, user } = await requireUser();
-  const [profile, mine, books, favs, msgs, isAdmin, unread] = await Promise.all([
+  const [profile, mine, books, favs, msgs, unread] = await Promise.all([
     db.from("profiles").select("name").eq("id", user.id).maybeSingle(),
     db.from("listings").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }),
     db.from("bookings").select("*, listings!bookings_listing_id_fkey(title,owner_id,area,city,photos), profiles!bookings_renter_id_fkey(name)").order("created_at", { ascending: false }),
     db.from("favorites").select("listings!favorites_listing_id_fkey(*)"),
     db.from("messages").select("*, listings!messages_listing_id_fkey(title), profiles!messages_renter_id_fkey(name)").order("created_at", { ascending: false }).limit(200),
-    db.rpc("is_admin"),
     db.from("notifications").select("id", { count: "exact", head: true }).eq("read", false),
   ]);
 
@@ -75,26 +73,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   ));
 
   return (
-    <div className="dash">
-      <aside className="side">
-        <div className="who">
-          <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-          <span><b>{name}</b><br /><small>{user.email}</small></span>
-        </div>
-        <nav aria-label="Dashboard">
-          <Link href="/dashboard" className="on">Dashboard</Link>
-          {BOOKING_ENABLED && <a href="#bookings">Bookings</a>}
-          <Link href="/saved">Favorites</Link>
-          <Link href="/messages">Messages</Link>
-          <Link href="/notifications">Notifications{unread.count ? ` (${unread.count})` : ""}</Link>
-          <a href="#listings">My listings</a>
-          <Link href="/reset">Password</Link>
-          {isAdmin.data === true && <Link href="/admin">Admin</Link>}
-          <form action={logOut}><button>Log out</button></form>
-        </nav>
-      </aside>
-
-      <div className="content">
+    <>
         <h1>Welcome back, {name}!</h1>
         <p className="m">Here’s what’s happening with your rentals.</p>
         {error && <p className="box error" role="alert">{error}</p>}
@@ -139,25 +118,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           </section>
         </div>
 
-        <div className="row"><h2>Saved homes</h2><Link href="/saved">View all</Link></div>
-        <Cards items={saved.slice(0, 3)} empty={<>Tap the heart on a home to save it.</>} />
-
-        <h2>Quick actions</h2>
-        <div className="quick">
-          <Link className="box" href="/"><Search /><br />Search homes</Link>
-          <Link className="box" href="/listings/new"><PlusCircle /><br />List property</Link>
-          <Link className="box" href="/messages"><CalendarDays /><br />Enquiries</Link>
-          <a className="box" href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? ""}`}><Headset /><br />Get support</a>
-        </div>
-        {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <p className="m">Support email: {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</p>}
-
         {BOOKING_ENABLED && (
           <>
             <h2 id="bookings">Requests for your homes</h2>{rows(got, true)}
             <h2>Your booking requests</h2>{rows(sent, false)}
           </>
         )}
-        <h2 id="listings">Your listings</h2>
+        <div className="row"><h2 id="listings">Your listings</h2><Link className="btn" href="/listings/new"><PlusCircle /> Add a property</Link></div>
         <div className="box table">
           {listings.length === 0 && <p><Link href="/listings/new">Add your first listing</Link></p>}
           {listings.map((l) => (
@@ -182,7 +149,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         </div>
 
         <div className="box safety"><b><ShieldCheck /> Stay safe</b><br />Never send money before you have seen the home and checked who the landlord is.</div>
-      </div>
-    </div>
+        {process.env.NEXT_PUBLIC_CONTACT_EMAIL && <p className="m">Support email: {process.env.NEXT_PUBLIC_CONTACT_EMAIL}</p>}
+    </>
   );
 }

@@ -271,7 +271,7 @@ form.filters{margin:0}
 .place form:first-child { flex: 1; min-width: 0; }
 .place { flex-wrap: nowrap; }
 .place .btn { padding-inline: 10px; }
-@media (max-width: 600px) { .dash .table .item { flex-wrap: wrap; } .table .item > .acts { flex: 1 0 100%; justify-content: flex-start; } }
+@media (max-width: 600px) { .amain .table .item { flex-wrap: wrap; } .table .item > .acts { flex: 1 0 100%; justify-content: flex-start; } }
 
 .status { text-transform: none; }
 .status::first-letter { text-transform: uppercase; }
@@ -352,3 +352,5 @@ body:has(.adm) main { max-width: none; width: 100%; padding: 0; margin: 0; backg
 .aside details, .aside summary { margin: 0; color: #fff; }
 .amain .ahead { background: none; border: 0; box-shadow: none; padding: 0; position: static; }
 .amain .acrumbs { gap: 0; }
+.aout { display: flex; align-items: center; gap: 10px; width: 100%; color: #fff; background: none; border: 0; padding: 9px 12px; cursor: pointer; font: inherit; }
+.aside form { margin: 0; }

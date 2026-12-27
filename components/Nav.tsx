@@ -1,5 +1,5 @@
 "use client";
-import { CircleUser, Heart, House, LayoutDashboard, LogOut, Menu, MessageCircle, Plus, Search, Shield } from "lucide-react";
+import { CircleUser, Heart, House, LayoutDashboard, LogOut, Menu, MessageCircle, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -28,9 +28,10 @@ export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admi
     item("/properties", t.explore), item("/rooms", t.rooms), item("/apartments", t.apartments),
     item("/houses", t.houses), item("/commercial", t.commercial),
   ];
+  const home = admin ? "/admin" : "/dashboard";
   const mine = signedIn ? [
     item("/saved", t.saved, <Heart />), item("/messages", t.messages, <MessageCircle />),
-    item("/dashboard", t.dashboard, <LayoutDashboard />), ...(admin ? [item("/admin", t.admin, <Shield />)] : []),
+    item(home, t.dashboard, <LayoutDashboard />),
   ] : [];
   const account = signedIn ? (
     <form action={logOut}><button className="btn alt"><LogOut /> {t.logout}</button></form>
@@ -44,7 +45,7 @@ export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admi
       <nav className="links" aria-label={t.menu}>{browse}</nav>
       <div className="actions">
         <Language locale={locale} t={t} />
-        {signedIn ? <Link className="btn alt" href="/dashboard"><CircleUser /> {t.dashboard}</Link> : account}
+        {signedIn ? <Link className="btn alt" href={home}><CircleUser /> {t.dashboard}</Link> : account}
         <Link className="btn" href="/listings/new"><Plus /> {t.list}</Link>
       </div>
       <details className="menu" ref={menu}>
@@ -67,7 +68,7 @@ export function BottomBar({ signedIn, t }: { signedIn: boolean; t: Text }) {
     { href: "/properties", label: t.search, Icon: Search },
     { href: "/saved", label: t.saved, Icon: Heart },
     { href: "/messages", label: t.messages, Icon: MessageCircle },
-    { href: signedIn ? "/profile" : "/login", label: t.account, Icon: CircleUser },
+    { href: signedIn ? "/dashboard" : "/login", label: t.account, Icon: CircleUser },
   ];
   return (
     <nav className="bar" aria-label={t.menu}>
