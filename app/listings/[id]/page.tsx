@@ -1,4 +1,4 @@
-import { Droplet, Shield, Sofa, Zap, Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
+import { Bath, BedDouble, MessageCircle, Navigation, Ruler, Droplet, Shield, Sofa, Zap, Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
   const details = fieldsFor(l.type).filter((f) => l.details?.[f.key] != null);
   return (
     <>
-      <p className="crumbs"><Link href="/">Home</Link> › <Link href={{ pathname: "/", query: { type: l.type } }}>{l.type}</Link> › {l.area}</p>
+      <p className="crumbs"><Link href="/">Home</Link> › <Link href={{ pathname: "/properties", query: { type: l.type } }}>{l.type}</Link> › {l.area}</p>
       {l.blocked && <div className="box">This listing is hidden by a moderator.</div>}
       {mine && l.status === "rejected" && <div className="box error">Not approved: {l.rejection_reason} <Link href={`/listings/${l.id}/edit`}>Edit and send again</Link></div>}
       {mine && l.status === "pending" && <div className="box">Waiting for an administrator to review it. Only you and administrators can see it.</div>}
@@ -50,13 +50,18 @@ export default async function Page({ params }: Props) {
           <Gallery photos={l.photos} title={l.title} />
 
           <div className="headline">
-            <div className="row"><span><span className="price">{money(l.price)}</span> / month</span>{mine ? <State h={l} /> : <span className="badge">{l.published ? "Listed" : "Not visible"}</span>}</div>
+            <div className="row"><span className="badge">{l.type}</span>{mine && <State h={l} />}</div>
             <h1>{l.title}</h1>
-            <p className="m"><MapPin /> {l.area}, {l.city}</p>
-            <div className="stats">
-              <div><b>{l.beds}</b>{l.beds === 1 ? "Bed" : "Beds"}</div>
-              <div><b>{l.baths}</b>{l.baths === 1 ? "Bath" : "Baths"}</div>
-              <div><b>{l.size}</b>m²</div>
+            <p className="m where"><MapPin /> {l.area}, {l.city}</p>
+            <p><span className="price">{money(l.price)}</span> <span className="m">/ month</span></p>
+            <div className="specs">
+              {l.type !== "Commercial" && <span><BedDouble /> {l.beds} {l.beds === 1 ? "bed" : "beds"}</span>}
+              <span><Bath /> {l.baths} {l.baths === 1 ? "bath" : "baths"}</span>
+              <span><Ruler /> {l.size} m²</span>
+            </div>
+            <div className="actionbar">
+              {!mine && <a className="btn" href="#book"><MessageCircle /> Message the landlord</a>}
+              {hasMap && <a className="btn alt" href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a>}
             </div>
           </div>
 

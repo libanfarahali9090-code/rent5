@@ -1,6 +1,7 @@
-import { ArrowRight, Heart } from "lucide-react";
+import { Bath, BedDouble, Heart, MapPin, Ruler } from "lucide-react";
 import Link from "next/link";
 import { toggleFavorite } from "@/app/actions";
+import { typeLabel } from "@/lib/i18n";
 import { money, type Listing } from "@/lib/types";
 import { getText } from "@/lib/locale";
 import { session } from "@/lib/supabase-server";
@@ -18,17 +19,24 @@ export default async function Cards({ items, empty, className = "" }: { items: L
           <Link href={`/listings/${l.id}`}>
             {l.photos[0] ? <img src={l.photos[0]} alt={l.title} loading="lazy" /> : <div className="noimg" />}
           </Link>
+          <span className="tag">{locale === "am" ? typeLabel(t, l.type) : l.type}</span>
           <form action={toggleFavorite}>
             <input type="hidden" name="id" value={l.id} />
             <input type="hidden" name="saved" value={favs.has(l.id) ? "1" : "0"} />
             <button className="fav" aria-label={favs.has(l.id) ? "Remove from saved" : "Save"}><Heart fill={favs.has(l.id) ? "currentColor" : "none"} /></button>
           </form>
           <div>
-            <span className="price">{money(l.price, locale)}</span> / {t.perMonth}
             <h3><Link href={`/listings/${l.id}`}>{l.title}</Link></h3>
-            <div className="m">{l.area}, {l.city} · {l.beds} {t.beds} · {l.baths} {t.baths} · {l.size} m²</div>
-            <div className="chips">{l.amenities.slice(0, 4).map((a) => <span key={a}>{a}</span>)}</div>
-            <Link className="btn view" href={`/listings/${l.id}`}>{t.details} <ArrowRight /></Link>
+            <p className="m where"><MapPin /> {l.area}, {l.city}</p>
+            <div className="specs">
+              {l.type !== "Commercial" && <span><BedDouble /> {l.beds} {t.beds}</span>}
+              <span><Bath /> {l.baths} {t.baths}</span>
+              <span><Ruler /> {l.size} m²</span>
+            </div>
+            <div className="cardfoot">
+              <span><span className="price">{money(l.price, locale)}</span> <span className="m">/ {t.perMonth}</span></span>
+              <Link className="btn" href={`/listings/${l.id}`}>{t.details}</Link>
+            </div>
           </div>
         </article>
       ))}

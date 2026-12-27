@@ -67,7 +67,7 @@ export function BottomBar({ signedIn, t }: { signedIn: boolean; t: Text }) {
     { href: "/properties", label: t.search, Icon: Search },
     { href: "/saved", label: t.saved, Icon: Heart },
     { href: "/messages", label: t.messages, Icon: MessageCircle },
-    { href: signedIn ? "/dashboard" : "/login", label: t.account, Icon: CircleUser },
+    { href: signedIn ? "/profile" : "/login", label: t.account, Icon: CircleUser },
   ];
   return (
     <nav className="bar" aria-label={t.menu}>
