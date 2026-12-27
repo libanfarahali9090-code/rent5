@@ -167,6 +167,7 @@ export async function reviewListing(f: FormData) {
     reason: text(f, "reason"), seen: text(f, "seen") });
   if (error) back("/admin", error.message);
   revalidatePath("/", "layout");
+  note("/admin", f.get("decision") === "approve" ? "Listing approved. It is now live." : "Listing rejected. The owner has been notified.");
 }
 export async function saveLocation(f: FormData) {
   const { db } = await requireUser();
