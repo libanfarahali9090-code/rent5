@@ -275,3 +275,6 @@ form.filters{margin:0}
 
 .status { text-transform: none; }
 .status::first-letter { text-transform: uppercase; }
+.note { display: block; overflow-wrap: anywhere; }
+.note .m { display: block; }
+.note.new { border-left: 4px solid #2376A8; }

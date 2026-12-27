@@ -84,6 +84,13 @@ await check("booking is switched off", R, "insert into bookings(listing_id,move_
 await check("tenant messages landlord", R, msg(R, "hi"), 1);
 await check("landlord replies", L, msg(R, "hello"), 1);
 await check("landlord cannot cold-message", L, msg(X, "spam"), "DENIED");
+const unread = "select * from notifications where link like '/messages/%' and not read";
+await check("landlord is notified once", L, unread, 1);
+await check("tenant is notified of the reply", R, unread, 1);
+await check("others see no notifications", X, "select * from notifications", 0);
+await check("notifications cannot be faked", R, `insert into notifications(user_id,body,link) values('${L}','x','https://evil.example')`, "DENIED");
+await check("notification text cannot be changed", L, "update notifications set body = 'x'", "DENIED");
+await check("owner was told of both decisions and the edit approval", L, "select * from notifications where link = '/listings/1'", 3);
 await check("stranger cannot read messages", X, "select * from messages", 0);
 await check("message time cannot be chosen", R, `insert into messages(listing_id,renter_id,body,created_at) values(1,'${R}','old','2020-01-01')`, "DENIED");
 test("message rate limit", async () => {

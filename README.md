@@ -48,3 +48,5 @@ Online booking, payments, identity checks, listing approval, email and SMS alert
 New and substantially edited listings wait for an administrator (`/admin`) before they are public. Price, size, bedroom and amenity changes stay live. Neighbourhoods are managed at `/admin/locations`; cities are defined in `lib/types.ts`.
 
 Known limit: an owner could delete a stored photo and upload another under the same file name without triggering a new review.
+
+Migration 0004 adds in-app notifications (new messages and listing decisions) at `/notifications`. No emails are sent yet.

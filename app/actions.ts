@@ -179,6 +179,12 @@ export async function saveLocation(f: FormData) {
   revalidatePath("/admin/locations");
 }
 
+export async function markRead() {
+  const { db, user } = await requireUser();
+  await db.from("notifications").update({ read: true }).eq("user_id", user.id).eq("read", false);
+  revalidatePath("/notifications");
+}
+
 export async function setLanguage(f: FormData) {
   const { cookies } = await import("next/headers");
   (await cookies()).set("lang", text(f, "lang") === "am" ? "am" : "en", { maxAge: 31536000, sameSite: "lax", path: "/" });
