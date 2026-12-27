@@ -1,13 +1,31 @@
-import Info from "@/components/Info";
+import { CircleHelp, Flag, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 
 export const metadata = { title: "Contact us", alternates: { canonical: "/contact" } };
+
 export default function Page() {
+  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  // Optional: set NEXT_PUBLIC_CONTACT_PHONE (for example +2519...) to show call and WhatsApp
+  const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE;
   return (
-    <Info title="Contact us">
-      {process.env.NEXT_PUBLIC_CONTACT_EMAIL
-        ? <p>Email <a href={`mailto:${process.env.NEXT_PUBLIC_CONTACT_EMAIL}`}>{process.env.NEXT_PUBLIC_CONTACT_EMAIL}</a>.</p>
-        : <p>A contact address has not been set up yet.</p>}
-      <p>To report a listing, open it and choose “Report listing”.</p>
-    </Info>
+    <div className="contact">
+      <h1>How can we help?</h1>
+      <p className="m">For questions about a home, message its landlord from the listing page. For questions about RentSpace, use the options here.</p>
+      <div className="ways">
+        {phone && <a href={`tel:${phone}`}><Phone /><b>Call us</b><span className="m">{phone}</span></a>}
+        {phone && <a href={`https://wa.me/${phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><MessageCircle /><b>WhatsApp</b><span className="m">Send us a message</span></a>}
+        {email && <a href={`mailto:${email}`}><Mail /><b>Email</b><span className="m">{email}</span></a>}
+        <Link href="/help"><CircleHelp /><b>Help</b><span className="m">Using RentSpace</span></Link>
+        <Link href="/safety"><ShieldCheck /><b>Safety</b><span className="m">Before you pay anyone</span></Link>
+        <Link href="/properties"><Flag /><b>Report a listing</b><span className="m">Open it and choose “Report listing”</span></Link>
+      </div>
+      {email && (
+        <div className="helpcard">
+          <h2>Looking for something specific?</h2>
+          <p>Tell us the city, neighbourhood and monthly budget you have in mind.</p>
+          <a className="btn gold" href={`mailto:${email}?subject=${encodeURIComponent("Help finding a home")}&body=${encodeURIComponent("City:\nNeighbourhood:\nMonthly budget (ETB):\nBedrooms:\n")}`}>Write to us</a>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, Flag, Home as HomeIcon, MapPin, MessageCircle, Search, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, BedDouble, Building2, Flag, Home as HomeIcon, MapPin, MessageCircle, Search, ShieldCheck, Sofa, Store, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Cards from "@/components/Cards";
@@ -7,6 +7,8 @@ import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
 import { server } from "@/lib/supabase-server";
 import { CATEGORIES, CITIES, TYPES, type Listing } from "@/lib/types";
+
+const ICONS = { Room: BedDouble, Apartment: Building2, House: HomeIcon, "Shared room": Users, Studio: Sofa, Commercial: Store };
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   // Old search links pointed at the home page
@@ -27,40 +29,38 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <section className="landing">
-        <div className="intro">
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroText}</p>
-          <div className="ctas">
-            <Link className="btn" href="/properties">{t.exploreCta} <ArrowRight /></Link>
-            <Link className="btn alt" href="/listings/new">{t.list}</Link>
-          </div>
+      <section className="hx">
+        <h1>{t.heroTitle}</h1>
+        <p>{t.heroText}</p>
+        <div className="ctas">
+          <Link className="btn gold" href="/properties">{t.exploreCta} <ArrowRight /></Link>
+          <Link className="btn alt" href="/listings/new">{t.list}</Link>
         </div>
-        <img src="/hero.jpg" alt="" />
-        <form id="search" action="/properties" className="search">
-          <label><MapPin /><span>{t.city}<select name="city" defaultValue=""><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></span></label>
-          <label><Building2 /><span>{t.category}<select name="type" defaultValue=""><option value="">{t.allTypes}</option>{TYPES.map((v) => <option key={v} value={v}>{typeLabel(t, v)}</option>)}</select></span></label>
-          <label><Wallet /><span>{t.maxRent}<input name="max" type="number" min="1" placeholder="ETB" /></span></label>
-          <button className="btn cta"><Search /> {t.search}</button>
-        </form>
       </section>
+      <form id="search" action="/properties" className="search hx-search">
+        <label><MapPin /><span>{t.city}<select name="city" defaultValue=""><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></span></label>
+        <label><Building2 /><span>{t.category}<select name="type" defaultValue=""><option value="">{t.allTypes}</option>{TYPES.map((v) => <option key={v} value={v}>{typeLabel(t, v)}</option>)}</select></span></label>
+        <label><Wallet /><span>{t.maxRent}<input name="max" type="number" min="1" placeholder="ETB" /></span></label>
+        <button className="btn cta"><Search /> {t.search}</button>
+      </form>
 
       <h2>{t.categories}</h2>
-      <nav className="tiles" aria-label={t.categories}>
-        {CATEGORIES.map((c) => (
-          <Link key={c.slug} href={`/${c.slug}`}><img src={`/cat/${c.image}.jpg`} alt="" /><span>{typeLabel(t, c.type)}</span></Link>
-        ))}
+      <nav className="cats" aria-label={t.categories}>
+        {CATEGORIES.map((c) => {
+          const Icon = ICONS[c.type];
+          return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}</Link>;
+        })}
       </nav>
 
       <div className="row"><h2>{t.recent}</h2><Link href="/properties">{t.viewAll}</Link></div>
       <Cards items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />
 
       <h2>{t.cities}</h2>
-      <div className="cities">
+      <div className="towns">
         {cities.map((c) => (
           <Link key={c.slug} href={`/ethiopia/${c.slug}`}>
-            <b><MapPin /> {locale === "am" ? c.am : c.name}</b>
-            <span className="m">{counts.get(c.name) ?? 0} {counts.get(c.name) === 1 ? t.homeCount : t.homesCount}</span>
+            <b>{locale === "am" ? c.am : c.name}</b>
+            <span>{counts.get(c.name) ?? 0} {counts.get(c.name) === 1 ? t.homeCount : t.homesCount}</span>
           </Link>
         ))}
       </div>
