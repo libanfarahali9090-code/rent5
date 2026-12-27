@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, server } from "@/lib/supabase-server";
+import { cleanDetails } from "@/lib/fields";
 import { AMENITIES, BOOKING_ENABLED, CITIES, TYPES } from "@/lib/types";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -127,11 +128,15 @@ export async function saveListing(id: number | null, f: FormData, photos: string
     amenities: f.getAll("amenities").map(String).filter((a) => (AMENITIES as readonly string[]).includes(a)),
     reference_index: text(f, "reference_index"), registry_number: text(f, "registry_number"),
     lat: f.get("lat") ? num("lat") : null, lng: f.get("lng") ? num("lng") : null,
-    published: f.has("published"), ...(photos.length ? { photos } : {}),
+    details: cleanDetails(type, (k) => text(f, k)), ...(photos.length ? { photos } : {}),
   };
+  // A live listing keeps its status unless the database decides the edit needs a new review
+  const current = id ? (await db.from("listings").select("status").eq("id", id).single()).data?.status : "draft";
+  const status = !["draft", "rejected", "archived"].includes(current) ? {}
+    : { status: text(f, "intent") === "draft" ? "draft" : "pending" };
   let old: string[] = [];
   if (id && photos.length) old = (await db.from("listings").select("photos").eq("id", id).single()).data?.photos ?? [];
-  const query = id ? db.from("listings").update(row).eq("id", id) : db.from("listings").insert(row);
+  const query = id ? db.from("listings").update({ ...row, ...status }).eq("id", id) : db.from("listings").insert({ ...row, ...status });
   const { data, error } = await query.select("id").single();
   if (error) return error.message;
   if (paths(old).length) await db.storage.from("photos").remove(paths(old));
@@ -143,10 +148,35 @@ export async function deleteListing(f: FormData) {
   const id = Number(f.get("id"));
   const { data } = await db.from("listings").select("photos").eq("id", id).single();
   const { error } = await db.from("listings").delete().eq("id", id);
-  if (error) back(`/listings/${id}`, "This listing has booking history. Edit it and untick 'Visible to everyone' instead.");
+  if (error) back(`/listings/${id}`, "This listing has booking history. Archive it from your dashboard instead.");
   const gone = paths(data?.photos ?? []);
   if (gone.length) await db.storage.from("photos").remove(gone);
   note("/dashboard", "Listing deleted.");
+}
+
+export async function setStatus(f: FormData) {
+  const { db, user } = await requireUser();
+  const { error } = await db.from("listings").update({ status: text(f, "status") })
+    .eq("id", Number(f.get("id"))).eq("owner_id", user.id).select("id").single();
+  if (error) back("/dashboard", error.message);
+  revalidatePath("/", "layout");
+}
+export async function reviewListing(f: FormData) {
+  const { db } = await requireUser();
+  const { error } = await db.rpc("review_listing", { listing: Number(f.get("id")), approve: f.get("decision") === "approve",
+    reason: text(f, "reason"), seen: text(f, "seen") });
+  if (error) back("/admin", error.message);
+  revalidatePath("/", "layout");
+}
+export async function saveLocation(f: FormData) {
+  const { db } = await requireUser();
+  const id = Number(f.get("id"));
+  const city = CITIES.find((c) => c.name === text(f, "city"))?.name, area = text(f, "area");
+  const { error } = id
+    ? await db.from("locations").update(f.has("active") ? { active: f.get("active") === "true" } : { area }).eq("id", id).select("id").single()
+    : await db.from("locations").insert({ city, area });
+  if (error) back("/admin/locations", /duplicate/i.test(error.message) ? "That neighbourhood is already listed." : error.message);
+  revalidatePath("/admin/locations");
 }
 
 export async function setLanguage(f: FormData) {

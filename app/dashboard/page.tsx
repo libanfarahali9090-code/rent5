@@ -1,10 +1,11 @@
 import { CalendarDays, Headset, MapPin, PlusCircle, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { logOut, setBooking } from "@/app/actions";
+import { logOut, setBooking, setStatus } from "@/app/actions";
 import Cards from "@/components/Cards";
 import Submit from "@/components/Submit";
+import { State } from "@/lib/status";
 import { requireUser } from "@/lib/supabase-server";
-import { BOOKING_ENABLED, type Booking, type Listing, type Message } from "@/lib/types";
+import { BOOKING_ENABLED, money, type Booking, type Listing, type Message } from "@/lib/types";
 
 export const metadata = { title: "Dashboard" };
 
@@ -19,7 +20,17 @@ function Decide({ id, status, label }: { id: number; status: string; label: stri
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-export default async function Page() {
+function Move({ id, status, label }: { id: number; status: string; label: string }) {
+  return (
+    <form action={setStatus} className="inline">
+      <input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={status} />
+      <Submit className="btn alt">{label}</Submit>
+    </form>
+  );
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams;
   const { db, user } = await requireUser();
   const [profile, mine, books, favs, msgs, isAdmin] = await Promise.all([
     db.from("profiles").select("name").eq("id", user.id).maybeSingle(),
@@ -84,12 +95,13 @@ export default async function Page() {
       <div className="content">
         <h1>Welcome back, {name}!</h1>
         <p className="m">Here’s what’s happening with your rentals.</p>
+        {error && <p className="box error" role="alert">{error}</p>}
 
         <div className="stats tiles4">
           <a className="box" href="#listings"><b>{listings.length}</b>Your listings</a>
           <Link className="box" href="/saved"><b>{saved.length}</b>Saved homes</Link>
           <Link className="box" href="/messages"><b>{threads.size}</b>Conversations</Link>
-          <a className="box" href="#listings"><b>{listings.filter((l) => l.published && !l.blocked).length}</b>Visible to everyone</a>
+          <a className="box" href="#listings"><b>{listings.filter((l) => l.published && !l.blocked).length}</b>Live now</a>
         </div>
 
         <div className="cols2">
@@ -143,7 +155,28 @@ export default async function Page() {
           </>
         )}
         <h2 id="listings">Your listings</h2>
-        <Cards items={listings} empty={<Link href="/listings/new">Add your first listing</Link>} />
+        <div className="box table">
+          {listings.length === 0 && <p><Link href="/listings/new">Add your first listing</Link></p>}
+          {listings.map((l) => (
+            <div className="item" key={l.id}>
+              {l.photos[0] ? <img src={l.photos[0]} alt="" /> : <span className="noimg" />}
+              <div>
+                <Link href={`/listings/${l.id}`}>{l.title}</Link>
+                <span className="m">{l.area}, {l.city} · {money(l.price)}</span>
+                <State h={l} />
+                {l.status === "rejected" && <span className="m">Reason: {l.rejection_reason}</span>}
+              </div>
+              <div className="acts">
+                <Link className="btn alt" href={`/listings/${l.id}/edit`}>Edit</Link>
+                {l.status === "published" && <><Move id={l.id} status="paused" label="Pause" /><Move id={l.id} status="unavailable" label="Mark rented" /></>}
+                {(l.status === "paused" || l.status === "unavailable") && <Move id={l.id} status="published" label="Make live" />}
+                {l.status === "archived"
+                  ? <Move id={l.id} status={(l as Listing & { approved_at: string | null }).approved_at ? "published" : "draft"} label="Restore" />
+                  : <Move id={l.id} status="archived" label="Archive" />}
+              </div>
+            </div>
+          ))}
+        </div>
 
         <div className="box safety"><b><ShieldCheck /> Stay safe</b><br />Never send money before you have seen the home and checked who the landlord is.</div>
       </div>

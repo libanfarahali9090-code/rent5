@@ -13,7 +13,7 @@ export const CATEGORIES = [
   { slug: "commercial", type: "Commercial", image: "commercial" },
 ] as const;
 
-// A starting directory. Stage 3 moves it into the database so administrators can edit it.
+// Cities live here (each has a page and a map centre). Neighbourhoods are in the locations table.
 export const CITIES: { slug: string; name: string; am: string; center: [number, number]; areas: string[] }[] = [
   { slug: "addis-ababa", name: "Addis Ababa", am: "አዲስ አበባ", center: [38.7578, 9.0054], areas: ["Bole", "Kazanchis", "Sarbet", "CMC", "Ayat", "Old Airport", "Piassa", "Megenagna"] },
   { slug: "bishoftu", name: "Bishoftu", am: "ቢሾፍቱ", center: [38.9785, 8.7523], areas: [] },
@@ -39,6 +39,7 @@ export type Listing = {
   price: number; beds: number; baths: number; size: number; description: string;
   amenities: string[]; photos: string[]; lat: number | null; lng: number | null;
   reference_index: string; registry_number: string; published: boolean; blocked: boolean;
+  status: string; details: Record<string, string | number | boolean>; rejection_reason: string; updated_at: string;
 };
 export type Booking = {
   id: number; listing_id: number; renter_id: string; move_in: string; move_out: string;

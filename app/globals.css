@@ -252,3 +252,26 @@ form.filters{margin:0}
 @media(max-width:760px){.foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:761px){.foot .cols{grid-template-columns:1.6fr repeat(4,1fr)}}
 .editor h2 i{font-family:"Inter Variable",system-ui,sans-serif}
+
+/* Listing approval, details and locations */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.facts dt { font-size: .85rem; opacity: .7; }
+.facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.table .acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.table .acts form { margin: 0; }
+.approve .photos { display: flex; gap: 8px; overflow-x: auto; }
+.approve .photos img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; }
+.approve form { display: flex; flex-wrap: wrap; gap: 8px; }
+.approve form input[name="reason"] { flex: 1 1 220px; }
+.approve p { overflow-wrap: anywhere; }
+.places { max-width: 640px; margin: 0 auto; }
+.place { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 6px 0; }
+.place form { display: flex; gap: 8px; margin: 0; }
+.place input[name="area"] { min-width: 0; width: 100%; }
+.place form:first-child { flex: 1; min-width: 0; }
+.place { flex-wrap: nowrap; }
+.place .btn { padding-inline: 10px; }
+@media (max-width: 600px) { .dash .table .item { flex-wrap: wrap; } .table .item > .acts { flex: 1 0 100%; justify-content: flex-start; } }
+
+.status { text-transform: none; }
+.status::first-letter { text-transform: uppercase; }

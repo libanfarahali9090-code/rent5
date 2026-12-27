@@ -7,6 +7,8 @@ import { deleteListing, report, requestBooking, sendMessage } from "@/app/action
 import Gallery from "@/components/Gallery";
 import MapView from "@/components/Map";
 import Submit from "@/components/Submit";
+import { fieldsFor } from "@/lib/fields";
+import { State } from "@/lib/status";
 import { session } from "@/lib/supabase-server";
 import { BOOKING_ENABLED, money, type Listing } from "@/lib/types";
 
@@ -36,16 +38,19 @@ export default async function Page({ params }: Props) {
   const id = <input type="hidden" name="listing_id" value={l.id} />;
   const host = l.profiles?.name ?? "Landlord";
   const hasMap = l.lat != null && l.lng != null;
+  const details = fieldsFor(l.type).filter((f) => l.details?.[f.key] != null);
   return (
     <>
       <p className="crumbs"><Link href="/">Home</Link> › <Link href={{ pathname: "/", query: { type: l.type } }}>{l.type}</Link> › {l.area}</p>
       {l.blocked && <div className="box">This listing is hidden by a moderator.</div>}
+      {mine && l.status === "rejected" && <div className="box error">Not approved: {l.rejection_reason} <Link href={`/listings/${l.id}/edit`}>Edit and send again</Link></div>}
+      {mine && l.status === "pending" && <div className="box">Waiting for an administrator to review it. Only you and administrators can see it.</div>}
       <div className="two detail">
         <section>
           <Gallery photos={l.photos} title={l.title} />
 
           <div className="headline">
-            <div className="row"><span><span className="price">{money(l.price)}</span> / month</span><span className="badge">{l.published ? "Listed" : "Not visible"}</span></div>
+            <div className="row"><span><span className="price">{money(l.price)}</span> / month</span>{mine ? <State h={l} /> : <span className="badge">{l.published ? "Listed" : "Not visible"}</span>}</div>
             <h1>{l.title}</h1>
             <p className="m"><MapPin /> {l.area}, {l.city}</p>
             <div className="stats">
@@ -62,6 +67,15 @@ export default async function Page({ params }: Props) {
           <h2 id="overview">Overview</h2>
           <p className="bubble">{l.description || "No description yet."}</p>
           {l.registry_number && <p className="m">Property reference: {l.registry_number}</p>}
+
+          {details.length > 0 && (
+            <>
+              <h2>Details</h2>
+              <dl className="box facts">
+                {details.map((f) => <div key={f.key}><dt>{f.label}</dt><dd>{f.kind === "check" ? "Yes" : f.key === "deposit" ? money(Number(l.details[f.key])) : String(l.details[f.key])}</dd></div>)}
+              </dl>
+            </>
+          )}
 
           {l.amenities.length > 0 && (
             <>

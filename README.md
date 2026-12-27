@@ -42,3 +42,9 @@ A new project runs all of them; an existing project runs only the new ones.
 
 ## Not included yet
 Online booking, payments, identity checks, listing approval, email and SMS alerts, reviews, support tickets, full Amharic.
+
+## Listing approval (migration 0003)
+
+New and substantially edited listings wait for an administrator (`/admin`) before they are public. Price, size, bedroom and amenity changes stay live. Neighbourhoods are managed at `/admin/locations`; cities are defined in `lib/types.ts`.
+
+Known limit: an owner could delete a stored photo and upload another under the same file name without triggering a new review.

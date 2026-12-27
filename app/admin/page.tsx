@@ -1,13 +1,16 @@
 import { Building2, CircleCheck, EyeOff, Flag, LayoutDashboard, List, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { dismissReports, setBlocked } from "@/app/actions";
+import { dismissReports, reviewListing, setBlocked } from "@/app/actions";
 import Submit from "@/components/Submit";
+import { fieldsFor } from "@/lib/fields";
+import { State } from "@/lib/status";
+import type { Listing } from "@/lib/types";
 import { requireUser } from "@/lib/supabase-server";
 
 export const metadata = { title: "Admin" };
 
-type Home = { id: number; title: string; area: string; price: number; photos: string[]; blocked: boolean; published: boolean };
+type Home = { id: number; title: string; area: string; price: number; photos: string[]; blocked: boolean; status: string };
 type Report = { id: number; listing_id: number; reason: string; created_at: string; listings: Home | null; profiles: { name: string } | null };
 type Row = Home & { profiles: { name: string } | null };
 type Member = { id: string; name: string; created_at: string };
@@ -25,12 +28,7 @@ function Toggle({ id, blocked }: { id: number; blocked: boolean }) {
 
 const Thumb = ({ src }: { src?: string }) => (src ? <img src={src} alt="" /> : <span className="noimg" />);
 
-const State = ({ h }: { h: Home }) =>
-  h.blocked ? <span className="status hidden">Hidden</span>
-  : h.published ? <span className="status approved">Live</span>
-  : <span className="status declined">Draft</span>;
-
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; show?: string; error?: string }> }) {
   const { db, user } = await requireUser();
   const [me, allowed] = await Promise.all([db.from("profiles").select("name").eq("id", user.id).maybeSingle(), db.rpc("is_admin")]);
   if (allowed.data !== true || !me.data) notFound();
@@ -39,21 +37,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const q = String(params.q ?? "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 60);
   const hiddenOnly = params.show === "hidden";
 
-  let find = db.from("listings").select("id,title,area,price,photos,blocked,published, profiles!listings_owner_id_fkey(name)")
+  let find = db.from("listings").select("id,title,area,price,photos,blocked,status, profiles!listings_owner_id_fkey(name)")
     .order("created_at", { ascending: false }).limit(50);
   if (q) find = find.or(`title.ilike.%${q}%,area.ilike.%${q}%`);
   if (hiddenOnly) find = find.eq("blocked", true);
 
   const count = () => db.from("listings").select("id", { count: "exact", head: true });
-  const [reportRows, homes, total, hidden, users, members, stats] = await Promise.all([
-    db.from("reports").select("*, listings!reports_listing_id_fkey(id,title,area,price,photos,blocked,published), profiles!reports_user_id_fkey(name)")
+  const [waiting, reportRows, homes, total, hidden, users, members, stats] = await Promise.all([
+    db.from("listings").select("*, profiles!listings_owner_id_fkey(name)", { count: "exact" }).eq("status", "pending").order("updated_at").limit(20),
+    db.from("reports").select("*, listings!reports_listing_id_fkey(id,title,area,price,photos,blocked,status), profiles!reports_user_id_fkey(name)")
       .order("created_at", { ascending: false }).limit(200),
     find,
     count(),
     count().eq("blocked", true),
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("profiles").select("id,name,created_at").order("created_at", { ascending: false }).limit(6),
-    db.from("listings").select("type,published,blocked").order("created_at", { ascending: false }).limit(1000),
+    db.from("listings").select("type,status,blocked").order("created_at", { ascending: false }).limit(1000),
   ]);
 
   // One card per reported home, newest report first
@@ -88,11 +87,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   };
 
   const list = (homes.data ?? []) as unknown as Row[];
+  const pending = (waiting.data ?? []) as (Listing & { profiles: { name: string } | null })[];
 
-  const sample = (stats.data ?? []) as { type: string; published: boolean; blocked: boolean }[];
+  const sample = (stats.data ?? []) as { type: string; status: string; blocked: boolean }[];
   const mix = [
-    ["Live", "live", sample.filter((l) => l.published && !l.blocked).length],
-    ["Draft", "draft", sample.filter((l) => !l.published && !l.blocked).length],
+    ["Live", "live", sample.filter((l) => l.status === "published" && !l.blocked).length],
+    ["Not live", "draft", sample.filter((l) => l.status !== "published" && !l.blocked).length],
     ["Hidden", "off", sample.filter((l) => l.blocked).length],
   ] as const;
   const types = [...sample.reduce((m, l) => m.set(l.type, (m.get(l.type) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
@@ -106,9 +106,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
         </div>
         <nav aria-label="Admin">
           <a href="#overview" className="on"><LayoutDashboard /> Overview</a>
+          <a href="#approvals"><CircleCheck /> Approvals</a>
           <a href="#reports"><Flag /> Reports</a>
           <a href="#all"><List /> All listings</a>
           <a href="#members"><Users /> Members</a>
+          <Link href="/admin/locations"><MapPin /> Locations</Link>
           <Link href="/dashboard"><Building2 /> My dashboard</Link>
         </nav>
       </aside>
@@ -119,13 +121,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
             <h1>Admin centre</h1>
             <p>Review reports and keep listings safe.</p>
           </div>
-          <a href="#reports" className="pill">
-            {open.length === 0 ? <><CircleCheck /> All clear</> : <><Flag /> {open.length} to review</>}
+          <a href={pending.length ? "#approvals" : "#reports"} className="pill">
+            {open.length + (waiting.count ?? 0) === 0 ? <><CircleCheck /> All clear</> : <><Flag /> {open.length + (waiting.count ?? 0)} to review</>}
           </a>
         </section>
 
         <div className="kpis">
-          <a className="box kpi amber" href="#reports"><i><Flag /></i><b>{open.length}</b>Homes to review</a>
+          <a className="box kpi amber" href="#reports"><i><Flag /></i><b>{open.length}</b>Reported homes</a>
           <a className="box kpi teal" href="#all"><i><Building2 /></i><b>{total.count ?? 0}</b>Listings</a>
           <Link className="box kpi red" href="/admin?show=hidden#all"><i><EyeOff /></i><b>{hidden.count ?? 0}</b>Hidden</Link>
           <a className="box kpi blue" href="#members"><i><Users /></i><b>{users.count ?? 0}</b>Members</a>
@@ -148,6 +150,25 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
             </section>
           </div>
         )}
+
+        {params.error && <p className="box error" role="alert">{params.error}</p>}
+        <h2 id="approvals">Waiting for approval ({waiting.count ?? 0})</h2>
+        {pending.length === 0 && <div className="box"><CircleCheck /> No listings waiting.</div>}
+        {pending.map((l) => (
+          <article className="box approve" key={l.id}>
+            <div className="photos">{l.photos.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Listing photo" /></a>)}</div>
+            <h3><Link href={`/listings/${l.id}`}>{l.title}</Link></h3>
+            <p className="m">{l.type} · {l.area}, {l.city} · ETB {l.price.toLocaleString("en")}/month · {l.profiles?.name}</p>
+            <p>{l.description || "No description."}</p>
+            <p className="m">{fieldsFor(l.type).filter((f) => l.details?.[f.key] != null).map((f) => `${f.label}: ${l.details[f.key] === true ? "Yes" : l.details[f.key]}`).join(" · ")}</p>
+            <form action={reviewListing}>
+              <input type="hidden" name="id" value={l.id} /><input type="hidden" name="seen" value={l.updated_at} />
+              <input name="reason" maxLength={500} placeholder="Reason (needed to reject)" aria-label="Reason for rejecting" />
+              <button className="btn" name="decision" value="approve">Approve</button>
+              <button className="btn danger" name="decision" value="reject">Reject</button>
+            </form>
+          </article>
+        ))}
 
         <h2 id="reports">Reports to review</h2>
         {open.length === 0 ? <div className="box"><CircleCheck /> Nothing to review.</div> : open.map(card)}

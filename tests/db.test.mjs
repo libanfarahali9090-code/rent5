@@ -43,7 +43,32 @@ const msg = (to, body) => `insert into messages(listing_id,renter_id,body) value
 const count = (sql) => `select * from (${sql}) q`;
 
 await check("landlord lists with own photo", L, add("Flat one", photo(L)), 1);
-await check("visitor sees it", null, "select * from listings", 1);
+const review = (ok, why = "") => `select review_listing(1, ${ok}, '${why}', (select updated_at::text from listings where id = 1))`;
+const status = (s) => `update listings set status = '${s}' where id = 1`;
+const visible = (want, name) => check(name, null, "select * from listings", want);
+await visible(0, "a draft is private");
+await check("owner cannot publish without review", L, status("published"), "DENIED");
+await check("published flag cannot be set", L, "update listings set published = true", "DENIED");
+await check("cannot insert as already live", L, `insert into listings(title,type,city,area,price,size,status) values('Sneaky','Room','Adama','x',5000,10,'published')`, "DENIED");
+await check("owner submits", L, status("pending"), 1);
+await check("tenant cannot review", R, review(true), "DENIED");
+await check("rejecting needs a reason", A, review(false), "DENIED");
+await check("admin rejects", A, review(false, "Photos are unclear"), 1);
+await check("owner reads the reason", L, "select * from listing_reviews", 1);
+await check("others cannot read reviews", R, "select * from listing_reviews", 0);
+await check("owner sends again", L, status("pending"), 1);
+await check("a stale review is refused", A, "select review_listing(1, true, '', '2020-01-01')", "DENIED");
+await check("admin approves", A, review(true), 1);
+await visible(1, "visitor sees it");
+await check("owner pauses", L, status("paused"), 1);
+await visible(0, "paused is private");
+await check("owner resumes without review", L, status("published"), 1);
+await check("price change stays live", L, "update listings set price = 26000", 1);
+await visible(1, "still visible after price change");
+await check("rewriting the listing needs review", L, "update listings set description = 'new text'", 1);
+await visible(0, "edited listing is hidden until reviewed");
+await check("and cannot be resumed", L, status("published"), "DENIED");
+await check("admin approves the edit", A, review(true), 1);
 await check("visitor cannot list", null, add("Flat two"), "DENIED");
 await check("someone else's photo is refused", L, add("Flat three", photo(R)), "DENIED");
 await check("outside photo is refused", L, "update listings set photos = '{https://evil.example/x.jpg}'", "DENIED");
@@ -66,6 +91,10 @@ test("message rate limit", async () => {
   for (let i = 0; i < 21; i++) results.push(await as(R, msg(R, "m" + i)));
   assert.equal(results.filter((r) => r === 1).length, 19); // one was already sent this minute
 });
+await check("tenant cannot add a neighbourhood", R, "insert into locations(city,area) values('Adama','Centre')", "DENIED");
+await check("admin adds a neighbourhood", A, "insert into locations(city,area) values('Adama','Centre')", 1);
+await check("admin disables it", A, "update locations set active = false where city = 'Adama'", 1);
+await check("visitors do not see disabled ones", null, "select * from locations where city = 'Adama'", 0);
 await check("tenant reports", R, "insert into reports(listing_id,reason) values(1,'looks wrong')", 1);
 await check("tenant cannot read reports", R, "select * from reports", 0);
 await check("tenant cannot dismiss", R, "delete from reports", 0);
