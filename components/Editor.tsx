@@ -84,7 +84,7 @@ export default function Editor({ listing: l, userId }: { listing?: Listing; user
       <section className="box">
         <h2><i>2</i> Price and size</h2>
         <div className="fieldrow">
-          {field("price", "Monthly rent (ETB)", { type: "number", min: 1, max: 100000 })}
+          {field("price", "Monthly rent (ETB)", { type: "number", min: 1, max: 100000000 })}
           {field("size", "Size (m²)", { type: "number", min: 1 })}
           {field("beds", "Bedrooms", { type: "number", min: 0, max: 50 })}
           {field("baths", "Bathrooms", { type: "number", min: 0, max: 50 })}

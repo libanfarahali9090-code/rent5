@@ -10,33 +10,29 @@
 | Image delivery | Supabase Storage public URLs (resized before upload, long cache) |
 | Hosting | Vercel |
 
-## Database tables
-| Table | Holds | Who can access |
-| --- | --- | --- |
-| profiles | name, admin flag | public read; you edit your own name |
-| listings | homes and photos | public sees visible ones; owner edits |
-| bookings | requests and status | renter and owner |
-| messages | chat per home and renter | renter and owner |
-| favorites | saved homes | only you |
-| reports | complaints | admin reads |
+## Database
+Changes are versioned SQL files in `supabase/migrations`, run in number order in the Supabase SQL Editor.
+A new project runs all of them; an existing project runs only the new ones.
 
 ## Setup
 1. Install Node.js 22 or newer.
-2. Create a Supabase project (EU region). Run `supabase/schema.sql` once in the SQL Editor.
+2. Create a Supabase project and run each file in `supabase/migrations`.
 3. Copy `.env.example` to `.env.local` and fill in your project URL and anon (publishable) key.
    Never use the service_role / secret key.
 4. `npm install`, then `npm run dev`, and open http://localhost:3000
 5. In Supabase > Authentication > URL Configuration set Site URL to your site address, and add
    `http://localhost:3000/**` and `https://YOUR-SITE.vercel.app/**` to Redirect URLs.
-6. Push this folder to a GitHub repository, import it in Vercel, and add the same variables
-   (NEXT_PUBLIC_SITE_URL = your live address). Deploy.
+6. Push to GitHub, import in Vercel, and add the same variables (NEXT_PUBLIC_SITE_URL = your live address).
 7. Sign up on your site, then make yourself admin:
 
-       update public.profiles set is_admin = true
-       where id = (select id from auth.users where email = 'YOUR@EMAIL');
+       insert into public.user_roles (user_id, role)
+       select id, 'admin' from auth.users where email = 'YOUR@EMAIL';
 
 8. Set up your own SMTP provider in Supabase before real users sign up.
 9. Replace every [bracket] in `app/privacy` and `app/terms`, and have a lawyer review them.
+
+## Tests
+`npm test` runs the migrations in an in-memory Postgres and checks access rules, limits and formatting.
 
 ## Costs and limits
 - Vercel's free Hobby plan is for non-commercial use only. A business needs Pro.
@@ -45,4 +41,4 @@
 - Cloudflare in front of the site needs your own domain; it is not required for the first release.
 
 ## Not included yet
-Payments, contract signing, identity checks, email alerts, rate limiting, Spanish translation.
+Online booking, payments, identity checks, listing approval, email and SMS alerts, reviews, support tickets, full Amharic.

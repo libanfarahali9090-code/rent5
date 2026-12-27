@@ -21,12 +21,13 @@ const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numer
 
 export default async function Page() {
   const { db, user } = await requireUser();
-  const [profile, mine, books, favs, msgs] = await Promise.all([
-    db.from("profiles").select("name,is_admin").eq("id", user.id).maybeSingle(),
+  const [profile, mine, books, favs, msgs, isAdmin] = await Promise.all([
+    db.from("profiles").select("name").eq("id", user.id).maybeSingle(),
     db.from("listings").select("*").eq("owner_id", user.id).order("created_at", { ascending: false }),
     db.from("bookings").select("*, listings!bookings_listing_id_fkey(title,owner_id,area,city,photos), profiles!bookings_renter_id_fkey(name)").order("created_at", { ascending: false }),
     db.from("favorites").select("listings!favorites_listing_id_fkey(*)"),
     db.from("messages").select("*, listings!messages_listing_id_fkey(title), profiles!messages_renter_id_fkey(name)").order("created_at", { ascending: false }).limit(200),
+    db.rpc("is_admin"),
   ]);
 
   const name: string = profile.data?.name ?? "there";
@@ -75,7 +76,7 @@ export default async function Page() {
           <Link href="/messages">Messages</Link>
           <a href="#listings">My listings</a>
           <Link href="/reset">Password</Link>
-          {profile.data?.is_admin && <Link href="/admin">Admin</Link>}
+          {isAdmin.data === true && <Link href="/admin">Admin</Link>}
           <form action={logOut}><button>Log out</button></form>
         </nav>
       </aside>

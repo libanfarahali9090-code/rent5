@@ -32,8 +32,8 @@ const State = ({ h }: { h: Home }) =>
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; show?: string }> }) {
   const { db, user } = await requireUser();
-  const me = await db.from("profiles").select("name,is_admin").eq("id", user.id).maybeSingle();
-  if (!me.data?.is_admin) notFound();
+  const [me, allowed] = await Promise.all([db.from("profiles").select("name").eq("id", user.id).maybeSingle(), db.rpc("is_admin")]);
+  if (allowed.data !== true || !me.data) notFound();
 
   const params = await searchParams;
   const q = String(params.q ?? "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 60);

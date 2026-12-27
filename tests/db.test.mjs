@@ -1,0 +1,79 @@
+// Runs every migration in an in-memory Postgres and checks who can do what.
+import { PGlite } from "@electric-sql/pglite";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { test } from "node:test";
+
+const db = new PGlite();
+// Minimal stand-ins for the parts Supabase provides
+await db.exec(`create role anon; create role authenticated;
+create schema auth; create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('x.uid', true), '')::uuid$$;
+create schema storage; create table storage.buckets(id text, name text, public bool, file_size_limit int, allowed_mime_types text[]);
+create table storage.objects(bucket_id text, name text); alter table storage.objects enable row level security;
+create function storage.foldername(n text) returns text[] language sql as $$select string_to_array(n, '/')$$;
+grant usage on schema public, auth to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;`);
+
+const [L, R, X, A] = [1, 2, 3, 4].map((n) => `00000000-0000-0000-0000-00000000000${n}`);
+const dir = new URL("../supabase/migrations/", import.meta.url);
+const [first, ...rest] = fs.readdirSync(dir).sort();
+await db.exec(fs.readFileSync(new URL(first, dir), "utf8"));
+// People who signed up before the later migrations, one of them an admin
+for (const u of [L, A]) await db.query(`insert into auth.users values($1, '{"name":"U"}')`, [u]);
+await db.exec(`update profiles set is_admin = true where id = '${A}'`);
+for (const f of rest) await db.exec(fs.readFileSync(new URL(f, dir), "utf8"));
+for (const u of [R, X]) await db.query(`insert into auth.users values($1, '{"name":"U"}')`, [u]);
+
+/** Runs SQL as a signed-in user (or a visitor) and returns the number of rows, or "DENIED" */
+async function as(user, sql) {
+  await db.exec(`reset role; set x.uid = '${user ?? ""}'; set role ${user ? "authenticated" : "anon"}`);
+  try {
+    const r = await db.query(sql);
+    return r.rows.length || r.affectedRows || 0;
+  } catch (e) {
+    if (process.env.V) console.log(e.message);
+    return "DENIED";
+  }
+}
+const check = (name, user, sql, want) => test(name, async () => assert.equal(await as(user, sql), want));
+const add = (title, extra = "") => `insert into listings(title,type,city,area,price,size${extra ? ",photos" : ""}) values('${title}','Apartment','Addis Ababa','Bole',25000,60${extra})`;
+const photo = (owner) => `,'{https://abc.supabase.co/storage/v1/object/public/photos/${owner}/a1.jpg}'`;
+const msg = (to, body) => `insert into messages(listing_id,renter_id,body) values(1,'${to}','${body}')`;
+const count = (sql) => `select * from (${sql}) q`;
+
+await check("landlord lists with own photo", L, add("Flat one", photo(L)), 1);
+await check("visitor sees it", null, "select * from listings", 1);
+await check("visitor cannot list", null, add("Flat two"), "DENIED");
+await check("someone else's photo is refused", L, add("Flat three", photo(R)), "DENIED");
+await check("outside photo is refused", L, "update listings set photos = '{https://evil.example/x.jpg}'", "DENIED");
+await check("large birr rent is allowed", L, "update listings set price = 500000", 1);
+await check("public profile fields readable", null, "select id, name from profiles", 4);
+await check("admin flag hidden", null, "select is_admin from profiles", "DENIED");
+await check("new listing owner became landlord", L, `select * from user_roles where role = 'landlord'`, 1);
+await check("new user got tenant role", R, "select * from user_roles", 1);
+await check("cannot make yourself admin", R, `insert into user_roles values('${R}','admin')`, "DENIED");
+await check("existing admin kept the role", A, count("select 1 where is_admin()"), 1);
+await check("tenant is not admin", R, count("select 1 where is_admin()"), 0);
+await check("booking is switched off", R, "insert into bookings(listing_id,move_in,move_out,reason) values(1,'2027-02-01','2027-06-01','study')", "DENIED");
+await check("tenant messages landlord", R, msg(R, "hi"), 1);
+await check("landlord replies", L, msg(R, "hello"), 1);
+await check("landlord cannot cold-message", L, msg(X, "spam"), "DENIED");
+await check("stranger cannot read messages", X, "select * from messages", 0);
+await check("message time cannot be chosen", R, `insert into messages(listing_id,renter_id,body,created_at) values(1,'${R}','old','2020-01-01')`, "DENIED");
+test("message rate limit", async () => {
+  const results = [];
+  for (let i = 0; i < 21; i++) results.push(await as(R, msg(R, "m" + i)));
+  assert.equal(results.filter((r) => r === 1).length, 19); // one was already sent this minute
+});
+await check("tenant reports", R, "insert into reports(listing_id,reason) values(1,'looks wrong')", 1);
+await check("tenant cannot read reports", R, "select * from reports", 0);
+await check("tenant cannot dismiss", R, "delete from reports", 0);
+await check("tenant cannot hide", R, "select set_blocked(1, true)", "DENIED");
+await check("owner cannot unhide directly", L, "update listings set blocked = false", "DENIED");
+await check("admin reads reports", A, "select * from reports", 1);
+await check("admin dismisses", A, "delete from reports", 1);
+await check("admin hides", A, "select set_blocked(1, true)", 1);
+await check("hidden from visitors", null, "select * from listings", 0);
+await check("daily listing limit: nine more", L, `insert into listings(title,type,city,area,price,size) select 'Flat '||g,'Room','Adama','x',5000,10 from generate_series(1,9) g`, 9);
+await check("eleventh is refused", L, add("Flat eleven"), "DENIED");

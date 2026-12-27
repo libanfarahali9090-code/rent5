@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { db, user } = await session();
   const { t, locale } = await getText();
-  const admin = user ? (await db.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()).data?.is_admin : false;
+  const admin = user ? (await db.rpc("is_admin")).data === true : false;
   return (
     <html lang={locale}>
       <body>
