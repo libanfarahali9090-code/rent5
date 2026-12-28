@@ -4,11 +4,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Flash from "@/components/Flash";
 import { BottomBar, Header } from "@/components/Nav";
+import Progress from "@/components/Progress";
 import { getText } from "@/lib/locale";
-import { session } from "@/lib/supabase-server";
+import { isAdmin, session } from "@/lib/supabase-server";
 import { CITIES } from "@/lib/types";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/playfair-display";
 import "@fontsource-variable/noto-sans-ethiopic";
 import "./globals.css";
 import "./theme.css";
@@ -20,14 +20,15 @@ export const metadata: Metadata = {
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { db, user } = await session();
+  const { user } = await session();
   const { t, locale } = await getText();
-  const admin = user ? (await db.rpc("is_admin")).data === true : false;
+  const admin = await isAdmin();
   return (
     <html lang={locale}>
       <body>
+        <Suspense><Progress /></Suspense>
         <div className="announce">{t.announce}</div>
-        <Header signedIn={!!user} admin={!!admin} t={t} locale={locale} />
+        <Header signedIn={!!user} admin={admin} t={t} locale={locale} />
         <main><Suspense><Flash /></Suspense>{children}</main>
         <footer className="foot">
           <div className="cols">

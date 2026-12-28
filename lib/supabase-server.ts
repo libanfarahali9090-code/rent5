@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 export async function server() {
   const store = await cookies();
@@ -15,11 +16,16 @@ export async function server() {
   });
 }
 /** The signed-in user (verified with Supabase), or null */
-export async function session() {
+export const session = cache(async () => {
   const db = await server();
   const { data } = await db.auth.getUser();
   return { db, user: data.user };
-}
+});
+/** Asked once per page, however many parts of the page need it */
+export const isAdmin = cache(async () => {
+  const { db, user } = await session();
+  return !!user && (await db.rpc("is_admin")).data === true;
+});
 export async function requireUser() {
   const s = await session();
   if (!s.user) redirect("/login");

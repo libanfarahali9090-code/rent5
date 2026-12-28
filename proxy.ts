@@ -14,7 +14,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await db.auth.getUser();
+  // Only refreshes an expired login. No network call otherwise; pages still verify the user with getUser().
+  await db.auth.getSession();
   return response;
 }
 export const config = { matcher: ["/((?!_next/static|_next/image|maplibre|.*\\.(?:jpg|png|svg|ico)$).*)"] };
