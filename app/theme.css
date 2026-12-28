@@ -277,3 +277,47 @@ header.top .dhead .logo,header.top .dhead .logo b{color:#fff}header.top .dhead .
  .menu[open] .shade,.ashade{animation:fade .25s}
  @media(max-width:900px){.adm.open .aside{animation:from-left .28s cubic-bezier(.2,.7,.2,1)}}
 }
+
+/* One look for the remaining pages. The admin tools keep their own colours. */
+:is(main,.adm:not(.boss)) :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea){border-radius:14px}
+:is(input,select,textarea):focus{outline:2px solid var(--gold);outline-offset:0;border-color:var(--gold)}
+input[type=checkbox],input[type=radio]{accent-color:var(--n)}
+
+/* Text pages */
+.infopage{max-width:760px;margin:auto}
+.band{display:flex;gap:14px;align-items:center;border-radius:24px;padding:30px 24px 52px;color:#fff;background:radial-gradient(circle at 92% 0,#F4C27A55,transparent 45%),var(--n)}
+.band h1{color:#fff;margin:0;font-size:clamp(24px,4vw,36px)}
+.band i{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:15px;background:var(--gold);color:var(--n);font-size:22px}
+.infopage .info{position:relative;margin:-28px 12px 0;line-height:1.7;max-width:none}
+.info h2{font-size:19px;margin:22px 0 6px}
+.info .faq details{background:var(--cream);border-color:transparent}
+
+/* Log in, register, passwords */
+.auth{border-radius:28px;box-shadow:0 24px 60px #0B132B1f}
+.art{background:linear-gradient(#0B132B22,#0B132Bf2),url(/hero.jpg) center/cover}
+.art p{color:var(--gold)}
+.pane .btn.wide{background:var(--gold);border-color:var(--gold);color:var(--n);border-radius:30px;min-height:52px;justify-content:center}
+
+/* Search results */
+.results .filters{border-top:4px solid var(--gold)}
+.results .filters .btn{border-radius:30px}
+.pagehead h1{display:flex;gap:10px;align-items:center}.pagehead h1::before{content:"";width:6px;height:1em;border-radius:6px;background:var(--gold)}
+
+/* Forms and lists for members */
+.editor h2 i,.editor h2 i{background:var(--gold);color:var(--n)}
+.editor .btn:not(.alt),.stack>.btn{border-radius:30px}
+.notices .note{display:flex;gap:12px;align-items:center}.notices .note>div{flex:1;min-width:0}
+.notices .note>i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:13px;background:var(--cream);color:#b7791f;font-size:19px}
+.notices .note.new{border-left-color:var(--gold)}.notices .note.new>i{background:var(--n);color:var(--gold)}
+.notices .note>svg{color:var(--m)}
+.blank{text-align:center;padding:32px;color:var(--m)}.blank svg.lucide{width:34px;height:34px;color:#b7791f}
+.threads a.on{background:var(--cream);border-color:var(--gold)}
+
+@media(max-width:760px){
+ .auth{margin:0 -4vw;border:0;border-radius:0;box-shadow:none;background:var(--cream)}
+ .adm .auth{margin:0;border-radius:24px}
+ .art{min-height:190px;padding:18px 4vw 44px}
+ .pane{position:relative;margin-top:-26px;border-radius:26px 26px 0 0;background:#fff;padding:24px 5vw}
+ .infopage .band{margin:0 -4vw;border-radius:0 0 28px 28px;padding:12px 4vw 46px}
+ .infopage .info{margin:-24px 0 0}
+}
