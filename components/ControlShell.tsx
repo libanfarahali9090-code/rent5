@@ -1,5 +1,5 @@
 "use client";
-import { BadgeCheck, CircleUser, ExternalLink, Building2, ChevronsLeft, ChevronsRight, CircleDollarSign, Flag, Globe, Headset, LayoutDashboard, LogOut, Menu, Settings, Users, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleUser, ExternalLink, Building2, ChevronDown, X, ChevronsLeft, ChevronsRight, CircleDollarSign, Flag, Globe, Headset, LayoutDashboard, LogOut, Menu, Settings, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -33,9 +33,16 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
 
   return (
     <div className={`adm${admin ? " boss" : ""}${narrow ? " narrow" : ""}${open ? " open" : ""}`}>
-      <button className="amenu" onClick={() => setOpen(!open)} aria-expanded={open}><Menu /> Menu</button>
+      <button className="amenu" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <Menu /><span>{groups.flatMap((g) => g.items).find(([, href]) => href === here)?.[0] ?? "Menu"}</span><small>Menu</small>
+      </button>
+      {open && <button className="ashade" onClick={() => setOpen(false)} aria-label="Close menu" />}
       <aside className="aside">
-        <div className="abrand"><Building2 /><span><b>Control centre</b><small>{name}</small></span></div>
+        <div className="abrand">
+          <i aria-hidden="true">{name.slice(0, 1).toUpperCase()}</i>
+          <span><b>{name}</b><small>{admin ? "Administrator" : "Member"}</small></span>
+          <button className="aclose" onClick={() => setOpen(false)} aria-label="Close menu"><X /></button>
+        </div>
         <nav aria-label="Control centre">
           {groups.map((g) => {
             const active = g.items.some(([, href]) => href === here);
@@ -43,7 +50,7 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
             const total = g.items.reduce((n, [, href]) => n + (badges[href ?? ""] ?? 0), 0);
             return (
               <details key={g.name} name="adm" open={shown || undefined} className={active ? "on" : ""}>
-                <summary title={g.name} onClick={() => { if (narrow) collapse(); }}><g.icon /><span>{g.name}</span>{total > 0 && <em>{total}</em>}</summary>
+                <summary title={g.name} onClick={() => { if (narrow) collapse(); }}><i><g.icon /></i><span>{g.name}</span>{total > 0 && <em>{total}</em>}<ChevronDown className="chev" /></summary>
                 <ul>
                   {g.items.map(([label, href]) => (
                     <li key={label}>
