@@ -26,6 +26,7 @@ const en = {
   about: "About", howNav: "How it works", contact: "Contact", help: "Help", faqNav: "FAQ", safety: "Safety", guidelines: "Rental guidelines", privacy: "Privacy", terms: "Terms",
   company: "Company", support: "Support", footerText: "Find your space. Feel at home.",
   pill: "Homes for rent in Ethiopia",
+  free: "FREE", freeNote: "No listing fee today",
   perMonth: "month", beds: "bed", baths: "bath", details: "View details",
 };
 export type Text = typeof en;
@@ -58,6 +59,7 @@ const am: Text = {
   about: "ስለ እኛ", howNav: "እንዴት ይሠራል", contact: "ያግኙን", help: "እርዳታ", faqNav: "ጥያቄዎች", safety: "ደህንነት", guidelines: "የኪራይ መመሪያ", privacy: "ግላዊነት", terms: "ውሎች",
   company: "ድርጅት", support: "ድጋፍ", footerText: "ቦታዎን ያግኙ። ቤትዎ ይሰማዎት።",
   pill: "በኢትዮጵያ የሚከራዩ ቤቶች",
+  free: "በነጻ", freeNote: "በአሁኑ ጊዜ የመመዝገቢያ ክፍያ የለም",
   perMonth: "በወር", beds: "መኝታ", baths: "መታጠቢያ", details: "ዝርዝር",
 };
 export const DICT = { en, am };

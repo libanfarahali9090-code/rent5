@@ -30,12 +30,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <>
       <section className="hx">
         <span className="pill">{t.pill}</span>
-        <h1>{t.heroTitle}</h1>
-        <p>{t.heroText}</p>
+        <h1>{t.list} <strong>{t.free}</strong></h1>
+        <p>{t.ctaText}</p>
         <div className="ctas">
-          <Link className="btn gold" href="/properties">{t.exploreCta} <ArrowRight /></Link>
-          <Link className="btn alt" href="/listings/new">{t.list}</Link>
+          <Link className="btn gold" href="/listings/new">{t.list} <ArrowRight /></Link>
+          <Link className="btn alt" href="/properties">{t.exploreCta}</Link>
         </div>
+        <small><ShieldCheck /> {t.freeNote}</small>
       </section>
       <form id="search" action="/properties" className="search hx-search">
         <label><MapPin /><span>{t.city}<select name="city" defaultValue=""><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></span></label>
@@ -70,11 +71,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="box"><Wallet /><h3>{t.why1}</h3><p>{t.why1t}</p></div>
         <div className="box"><ShieldCheck /><h3>{t.why2}</h3><p>{t.why2t}</p></div>
         <div className="box"><Flag /><h3>{t.why3}</h3><p>{t.why3t}</p></div>
-      </section>
-
-      <section className="promo">
-        <div><h2>{t.ctaTitle}</h2><p>{t.ctaText}</p></div>
-        <Link className="btn" href="/listings/new">{t.list} <ArrowRight /></Link>
       </section>
 
       <h2>{t.faq}</h2>
