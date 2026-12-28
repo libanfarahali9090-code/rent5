@@ -280,7 +280,7 @@ form.filters{margin:0}
 .note.new { border-left: 4px solid #2376A8; }
 
 /* Admin control centre */
-body:has(.adm) .foot, body:has(.adm) .announce, body:has(.adm) .bar { display: none; }
+body:has(.adm) .foot, body:has(.adm) .announce { display: none; }
 body:has(.adm) main { max-width: none; width: 100%; padding: 0; margin: 0; background: var(--bg); }
 .adm { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; font-size: 14px; }
 .adm.narrow { grid-template-columns: 68px minmax(0, 1fr); }

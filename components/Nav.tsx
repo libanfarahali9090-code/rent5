@@ -70,6 +70,7 @@ export function BottomBar({ signedIn, t }: { signedIn: boolean; t: Text }) {
     { href: "/messages", label: t.messages, Icon: MessageCircle },
     { href: signedIn ? "/dashboard" : "/login", label: t.account, Icon: CircleUser },
   ];
+  if (path.startsWith("/admin")) return null;
   return (
     <nav className="bar" aria-label={t.menu}>
       {items.map(({ href, label, Icon }) => <Link key={href} href={href} className={path === href ? "on" : ""}><Icon />{label}</Link>)}

@@ -95,3 +95,62 @@ h1,h2,h3{font-family:"Inter Variable","Noto Sans Ethiopic Variable",system-ui,sa
  .hx{border-radius:22px}
 }
 @media(max-width:420px){.ways{grid-template-columns:minmax(0,1fr)}}
+
+/* Phone app look */
+.hx .pill,.detail .back,.phone{display:none}
+.cats small{display:block;margin-top:-6px;font-weight:400;font-size:12px;color:var(--m)}
+.intro h1{margin-top:0}.intro p{color:var(--m)}
+.phero{position:relative}
+.btn.ico{flex:none;width:50px;padding:0;display:inline-grid;place-items:center}
+.contact .chipbar{flex-wrap:wrap}
+@media(max-width:760px){
+ .announce,.wideonly{display:none!important}
+ .phone{display:block}
+ header.top{border:0;box-shadow:none;background:var(--n);padding-block:12px}
+ header.top .logo,header.top .logo b{color:#fff}header.top .logo b{color:var(--gold)}header.top .logo i{background:#ffffff1a}
+ header.top .menu summary{background:#ffffff1a;border-color:transparent;color:var(--gold)}
+ main{padding-top:0}
+ body{background:var(--cream)}
+ .bar{border-top:0}
+
+ /* Home: navy header, one-line search */
+ .hx{margin:0 -4vw;border-radius:0 0 28px 28px;padding:8px 4vw 54px;background:var(--n)}
+ .hx .pill{display:inline-block;background:none;border:1px solid #F4C27A66;color:var(--gold);border-radius:30px;padding:4px 12px;font-size:12px;font-weight:700}
+ .hx h1{font-size:30px;margin:12px 0 0}
+ .hx p,.hx .ctas{display:none}
+ .hx-search.search{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:-32px auto 18px;width:100%;padding:8px;border-radius:20px}
+ .hx-search.search label:not(:first-child){display:none}
+ .hx-search.search label{border:0;margin:0}
+ .hx-search.search .btn{width:auto;margin:0}
+ .cats{gap:10px}.cats a{padding:14px 4px}.cats i{width:44px;height:44px}
+ .towns a{min-height:96px}
+
+ /* Cards */
+ .card,.box{border-radius:22px}
+ .card img,.card .noimg{height:220px}
+ .card .cardfoot .btn,.actionbar .btn,.helpcard .btn,.contact .btn{border-radius:30px}
+
+ /* Property: photo edge to edge with a back button */
+ body:has(.detail) header.top,body:has(.detail) .crumbs,.detail .thumbs,.detail .tabs{display:none}
+ .detail .phero{margin:0 -4vw}
+ .detail .shot{width:100%;height:340px;border-radius:0 0 28px 28px}
+ .detail .back{display:grid;place-items:center;position:absolute;z-index:2;top:14px;left:14px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--n);box-shadow:0 4px 14px #0003}
+ .detail .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;border:0;padding:0}
+ .detail .specs span{justify-content:center;background:#fff;border:1px solid var(--l);border-radius:16px;padding:12px 6px}
+ .detail .actionbar{flex-wrap:nowrap}.detail .actionbar .btn:first-child{flex:1 1 auto}
+ .detail .actionbar a.alt{flex:none;width:50px;padding:0;display:inline-grid;place-items:center}
+ .detail .actionbar a.alt span{display:none}
+ .detail .amenities{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .detail .amenities div{padding:12px 2px;font-size:12px;overflow-wrap:anywhere}
+
+ /* Contact */
+ .intro{margin:0 -4vw;padding:6px 4vw 22px;background:var(--n);border-radius:0 0 28px 28px}
+ .intro h1{color:#fff}.intro p{color:#c9cfdb;margin:0}
+ .ways{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ways a{text-align:center}
+
+ /* Account and saved */
+ body:has(.adm) main{background:var(--cream)}
+ .adm:not(.boss) .amenu{display:none}
+ .amain{padding-bottom:96px}
+}

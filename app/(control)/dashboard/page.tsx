@@ -1,6 +1,6 @@
-import { MapPin, PlusCircle, ShieldCheck } from "lucide-react";
+import { Bell, Building2, ChevronRight, CircleHelp, Heart, KeyRound, LogOut, MapPin, MessageCircle, PlusCircle, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { setBooking, setStatus } from "@/app/actions";
+import { logOut, setBooking, setStatus } from "@/app/actions";
 import Submit from "@/components/Submit";
 import { State } from "@/lib/status";
 import { requireUser } from "@/lib/supabase-server";
@@ -72,21 +72,46 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
     </div>
   ));
 
+  const row = (href: string, Icon: typeof Heart, label: string, note: string) => (
+    <Link href={href}><i><Icon /></i><span>{label}<small>{note}</small></span><ChevronRight /></Link>
+  );
+
   return (
     <>
-        <h1>Welcome back, {name}!</h1>
-        <p className="m">Here’s what’s happening with your rentals.</p>
+        <div className="profile phone">
+          <div className="member">
+            <span className="avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+            <div><h1>{name}</h1><p>{user.email}</p></div>
+          </div>
+          <div className="rows">
+            {row("#listings", Building2, "My listings", `${listings.length} in total`)}
+            {row("/saved", Heart, "Saved homes", `${saved.length} saved`)}
+            {row("/messages", MessageCircle, "Messages", `${threads.size} conversation${threads.size === 1 ? "" : "s"}`)}
+            {row("/notifications", Bell, "Notifications", `${unread.count ?? 0} unread`)}
+            {row("/listings/new", PlusCircle, "Add a property", "Free to list")}
+            {row("/reset", KeyRound, "Password", "Change your password")}
+            {row("/help", CircleHelp, "Help", "Using RentSpace")}
+            <form action={logOut}><button><i><LogOut /></i><span>Log out</span></button></form>
+          </div>
+          <div className="helpcard">
+            <h2>Looking for a home?</h2>
+            <p>Search by city, type and monthly rent.</p>
+            <Link className="btn gold" href="/properties">Explore homes</Link>
+          </div>
+        </div>
+        <h1 className="wideonly">Welcome back, {name}!</h1>
+        <p className="m wideonly">Here’s what’s happening with your rentals.</p>
         {error && <p className="box error" role="alert">{error}</p>}
-        {!!unread.count && <Link className="box note new" href="/notifications">You have {unread.count} new notification{unread.count > 1 ? "s" : ""}.</Link>}
+        {!!unread.count && <Link className="box note new wideonly" href="/notifications">You have {unread.count} new notification{unread.count > 1 ? "s" : ""}.</Link>}
 
-        <div className="stats tiles4">
+        <div className="stats tiles4 wideonly">
           <a className="box" href="#listings"><b>{listings.length}</b>Your listings</a>
           <Link className="box" href="/saved"><b>{saved.length}</b>Saved homes</Link>
           <Link className="box" href="/messages"><b>{threads.size}</b>Conversations</Link>
           <a className="box" href="#listings"><b>{listings.filter((l) => l.published && !l.blocked).length}</b>Live now</a>
         </div>
 
-        <div className="cols2">
+        <div className={`cols2${BOOKING_ENABLED ? "" : " wideonly"}`}>
           {BOOKING_ENABLED && (
           <section className="box">
             <h2>Next booking</h2>

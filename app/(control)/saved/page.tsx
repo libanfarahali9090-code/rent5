@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Cards from "@/components/Cards";
 import MapView from "@/components/Map";
+import Towns from "@/components/Towns";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
 import { requireUser } from "@/lib/supabase-server";
@@ -11,9 +12,10 @@ export const metadata = { title: "Saved homes" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const { type } = await searchParams;
   const { db } = await requireUser();
-  const { t } = await getText();
+  const { t, locale } = await getText();
   const { data } = await db.from("favorites").select("listings!favorites_listing_id_fkey(*)");
   const all = ((data ?? []) as unknown as { listings: Listing | null }[]).flatMap((r) => (r.listings ? [r.listings] : []));
+  const cities = (await db.from("listings").select("city").eq("published", true).eq("blocked", false).limit(1000)).data ?? [];
   const items = type ? all.filter((l) => l.type === type) : all;
   const pins = items.filter((l) => l.lat != null && l.lng != null);
 
@@ -30,10 +32,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <Cards items={items} empty={<>No saved homes here yet. Tap the heart on a home to save it. <Link href="/properties">Explore homes</Link></>} />
       {pins.length > 0 && (
         <>
-          <h2>Your saved homes on the map</h2>
+          <div className="row"><h2>Your saved homes on the map</h2><Link href="/properties">Explore all</Link></div>
           <MapView center={[pins[0].lng!, pins[0].lat!]} pins={pins.map(({ id, title, price, lat, lng }) => ({ id, title, price, lat, lng }))} />
         </>
       )}
+      <h2>{t.cities}</h2>
+      <Towns found={(cities as { city: string }[]).map((r) => r.city)} t={t} locale={locale} limit={4} />
     </>
   );
 }

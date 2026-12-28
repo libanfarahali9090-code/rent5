@@ -1,10 +1,11 @@
-import { Bath, BedDouble, MessageCircle, Navigation, Ruler, Droplet, Shield, Sofa, Zap, Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bath, BedDouble, MessageCircle, Navigation, Ruler, Droplet, Shield, Sofa, Zap, Car, CookingPot, Flame, MapPin, PawPrint, Snowflake, Sun, Trees, Wifi, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { deleteListing, report, requestBooking, sendMessage } from "@/app/actions";
 import Gallery from "@/components/Gallery";
+import Share from "@/components/Share";
 import MapView from "@/components/Map";
 import Submit from "@/components/Submit";
 import { fieldsFor } from "@/lib/fields";
@@ -47,7 +48,10 @@ export default async function Page({ params }: Props) {
       {mine && l.status === "pending" && <div className="box">Waiting for an administrator to review it. Only you and administrators can see it.</div>}
       <div className="two detail">
         <section>
-          <Gallery photos={l.photos} title={l.title} />
+          <div className="phero">
+            <Link className="back" href="/properties" aria-label="Back to search"><ArrowLeft /></Link>
+            <Gallery photos={l.photos} title={l.title} />
+          </div>
 
           <div className="headline">
             <div className="row"><span className="badge">{l.type}</span>{mine && <State h={l} />}</div>
@@ -61,7 +65,8 @@ export default async function Page({ params }: Props) {
             </div>
             <div className="actionbar">
               {!mine && <a className="btn" href="#book"><MessageCircle /> Message the landlord</a>}
-              {hasMap && <a className="btn alt" href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a>}
+              {hasMap && <a className="btn alt" href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noreferrer"><Navigation /> <span>Get directions</span></a>}
+              <Share title={l.title} />
             </div>
           </div>
 
@@ -93,6 +98,7 @@ export default async function Page({ params }: Props) {
             <>
               <h2 id="location">Location</h2>
               <MapView pins={[{ id: l.id, title: l.title, price: l.price, lat: l.lat, lng: l.lng }]} center={[l.lng!, l.lat!]} zoom={14} />
+              <p><a className="btn alt wide" href={`https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}`} target="_blank" rel="noreferrer"><Navigation /> Get directions</a></p>
             </>
           )}
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Cards from "@/components/Cards";
 import Faq from "@/components/Faq";
+import Towns from "@/components/Towns";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
 import { server } from "@/lib/supabase-server";
@@ -20,16 +21,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
   const [recent, cityRows] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(6),
-    db.from("listings").select("city").eq("published", true).eq("blocked", false).limit(1000),
+    db.from("listings").select("city,type").eq("published", true).eq("blocked", false).limit(1000),
   ]);
   if (recent.error) throw new Error(recent.error.message);
-  const counts = new Map<string, number>();
-  for (const r of (cityRows.data ?? []) as { city: string }[]) counts.set(r.city, (counts.get(r.city) ?? 0) + 1);
-  const cities = [...CITIES].sort((a, b) => (counts.get(b.name) ?? 0) - (counts.get(a.name) ?? 0)).slice(0, 8);
+  const found = (cityRows.data ?? []) as { city: string; type: string }[];
 
   return (
     <>
       <section className="hx">
+        <span className="pill">{t.pill}</span>
         <h1>{t.heroTitle}</h1>
         <p>{t.heroText}</p>
         <div className="ctas">
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <nav className="cats" aria-label={t.categories}>
         {CATEGORIES.map((c) => {
           const Icon = ICONS[c.type];
-          return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}</Link>;
+          return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}<small>{found.filter((r) => r.type === c.type).length}</small></Link>;
         })}
       </nav>
 
@@ -56,14 +56,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <Cards items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />
 
       <h2>{t.cities}</h2>
-      <div className="towns">
-        {cities.map((c) => (
-          <Link key={c.slug} href={`/ethiopia/${c.slug}`}>
-            <b>{locale === "am" ? c.am : c.name}</b>
-            <span>{counts.get(c.name) ?? 0} {counts.get(c.name) === 1 ? t.homeCount : t.homesCount}</span>
-          </Link>
-        ))}
-      </div>
+      <Towns found={found.map((r) => r.city)} t={t} locale={locale} />
 
       <h2>{t.how}</h2>
       <section className="trust">

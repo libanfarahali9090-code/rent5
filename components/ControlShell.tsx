@@ -32,7 +32,7 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
   const collapse = () => { setNarrow(!narrow); try { localStorage.setItem("adm-narrow", narrow ? "0" : "1"); } catch {} };
 
   return (
-    <div className={`adm${narrow ? " narrow" : ""}${open ? " open" : ""}`}>
+    <div className={`adm${admin ? " boss" : ""}${narrow ? " narrow" : ""}${open ? " open" : ""}`}>
       <button className="amenu" onClick={() => setOpen(!open)} aria-expanded={open}><Menu /> Menu</button>
       <aside className="aside">
         <div className="abrand"><Building2 /><span><b>Control centre</b><small>{name}</small></span></div>
