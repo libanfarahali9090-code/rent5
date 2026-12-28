@@ -59,18 +59,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <Towns found={found.map((r) => r.city)} t={t} locale={locale} />
 
       <h2>{t.how}</h2>
-      <section className="trust steps">
-        <div className="box"><Search /><h3>1. {t.how1}</h3><p>{t.how1t}</p></div>
-        <div className="box"><MessageCircle /><h3>2. {t.how2}</h3><p>{t.how2t}</p></div>
-        <div className="box"><HomeIcon /><h3>3. {t.how3}</h3><p>{t.how3t}</p></div>
-      </section>
+      <ol className="flow">
+        {([[Search, t.how1, t.how1t], [MessageCircle, t.how2, t.how2t], [HomeIcon, t.how3, t.how3t]] as const).map(([Icon, title, body]) => (
+          <li key={title}><i><Icon /></i><div><h3>{title}</h3><p>{body}</p></div></li>
+        ))}
+      </ol>
 
       <h2>{t.why}</h2>
-      <section className="trust">
-        <div className="box"><Wallet /><h3>{t.why1}</h3><p>{t.why1t}</p></div>
-        <div className="box"><ShieldCheck /><h3>{t.why2}</h3><p>{t.why2t}</p></div>
-        <div className="box"><Flag /><h3>{t.why3}</h3><p>{t.why3t}</p></div>
-      </section>
+      <ul className="why">
+        {([[Wallet, t.why1, t.why1t], [ShieldCheck, t.why2, t.why2t], [Flag, t.why3, t.why3t]] as const).map(([Icon, title, body]) => (
+          <li key={title}><i><Icon /></i><div><h3>{title}</h3><p>{body}</p></div></li>
+        ))}
+      </ul>
 
       <section className="promo">
         <div><h2>{t.ctaTitle}</h2><p>{t.ctaText}</p></div>

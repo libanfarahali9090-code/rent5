@@ -86,3 +86,44 @@ body:has(.adm.boss) main > .box[role="status"] { position: fixed; z-index: 1500;
 body:has(.adm.boss) main > .box.error[role="status"] { border-left-color: #e5484d; }
 .adm.boss { --b: #2f6df6; }
 @media (max-width: 600px) { .adm.boss .astats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Premium finish: the site's navy and gold */
+.adm.boss { --blue: #875A12; --tint: #FBF3E6; --line: #EADFCF; --l: #EADFCF; --n: #0B132B; --ink: #0B132B; --t: #0B132B; --b: #875A12; background: #FAF7F2; }
+body:has(.adm.boss), body:has(.adm.boss) main { background: #FAF7F2; }
+.adm.boss .aside { background: radial-gradient(circle at 0 0, #F4C27A24, transparent 34%), linear-gradient(180deg, #111c39 0%, #0B132B 55%, #070d1f 100%); border-right: 1px solid #F4C27A33; }
+.adm.boss .abrand { border-color: #F4C27A33; }
+.adm.boss .abrand > i { background: linear-gradient(135deg, #FBDCA8, #E0A552); color: #0B132B; box-shadow: 0 8px 20px -8px #F4C27A99; }
+.adm.boss .abrand small { color: #F4C27A; letter-spacing: .02em; }
+.adm.boss .aside details.on > summary { background: #F4C27A14; box-shadow: inset 0 0 0 1px #F4C27A33; }
+.adm.boss .aside details.on > summary i, .adm.boss .aside summary:hover i { color: #F4C27A; }
+.adm.boss .aside li a[aria-current] { background: #F4C27A1f; color: #FBDCA8; }
+.adm.boss .aside li a[aria-current]::before { background: #F4C27A; }
+.adm.boss .aside em { background: #F4C27A; color: #0B132B; }
+.adm.boss .aside li a[aria-current] em { background: #F4C27A; color: #0B132B; }
+.atop { background: #fffdf9e6; }
+.atoggle, .abell, .atop .asearch { border-color: #EADFCF; }
+.atop .asearch { background: #fff; }
+.awho > i { background: #0B132B; color: #F4C27A; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #F4C27A; }
+.adm.boss .box, .adm.boss .atable { border-color: #EADFCF; border-radius: 20px; box-shadow: 0 1px 2px #0B132B0a, 0 18px 40px -30px #0B132B66; }
+.adm.boss .btn { background: #0B132B; border-color: #0B132B; color: #F4C27A; border-radius: 30px; }
+.adm.boss .btn.alt { background: #fff; border-color: #E2CFAE; color: #0B132B; }
+.adm.boss .btn.danger { background: #fff; border-color: #f3b4b6; color: #c62a2f; }
+.adm.boss .amain h2 { font-size: 15px; }
+.adm.boss .astats .box { position: relative; overflow: hidden; border-top: 1px solid #EADFCF; padding: 16px 16px 14px; }
+.adm.boss .astats .box::before { content: ""; position: absolute; left: 16px; top: 0; width: 34px; height: 3px; border-radius: 0 0 3px 3px; background: linear-gradient(90deg, #E0A552, #FBDCA8); }
+.adm.boss .astats b { font-size: 32px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.adm.boss .bars .track { background: #F4EDE1; }
+.adm.boss .bars .track > span { background: linear-gradient(90deg, #0B132B 0%, #2a3a66 70%, #E0A552 100%); }
+.adm.boss .atable th { background: #FBF7F0; }
+.adm.boss .pill { background: #FBF3E6; color: #875A12; }
+.adm.boss .pill.bad { background: #ffecec; color: #c62a2f; }
+body:has(.adm.boss) main > .box[role="status"] { border-left-color: #E0A552; }
+body:has(.adm.boss) main > .box.error[role="status"] { border-left-color: #e5484d; }
+
+/* Overview header */
+.adm.boss .acommand { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 0 0 14px; padding: 26px; border-radius: 24px; color: #fff; background: radial-gradient(circle at 100% 0, #F4C27A3d, transparent 48%), linear-gradient(135deg, #16234a, #0B132B 65%); box-shadow: inset 0 0 0 1px #F4C27A40, 0 24px 44px -28px #0B132Bcc; }
+.acommand p { margin: 0; color: #b9c2d6; font-size: 13px; }
+.adm.boss .acommand h1 { margin: 2px 0 16px; color: #fff; font: 700 clamp(22px, 3vw, 28px) "Inter Variable", "Noto Sans Ethiopic Variable", sans-serif; letter-spacing: -.02em; }
+.acommand strong { display: block; color: #F4C27A; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.adm.boss .acommand .btn { background: linear-gradient(135deg, #FBDCA8, #E9B566); border-color: #E9B566; color: #0B132B; font-weight: 700; }
+@media (max-width: 600px) { .adm.boss .acommand { padding: 20px; } .adm.boss .acommand .btn { width: 100%; justify-content: center; } }
