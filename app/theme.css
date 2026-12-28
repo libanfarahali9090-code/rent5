@@ -96,6 +96,7 @@ h1,h2,h3{font-family:"Inter Variable","Noto Sans Ethiopic Variable",system-ui,sa
 }
 @media(max-width:420px){.ways{grid-template-columns:minmax(0,1fr)}}
 
+.amain .box .note{white-space:pre-wrap}
 /* Phone app look */
 .hx .pill,.detail .back,.phone{display:none}
 .cats small{display:block;margin-top:-6px;font-weight:400;font-size:12px;color:var(--m)}

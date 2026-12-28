@@ -19,9 +19,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const { t, locale } = await getText();
   const db = await server();
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
-  const [recent, cityRows] = await Promise.all([
+  const [recent, cityRows, featured] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(6),
     db.from("listings").select("city,type").eq("published", true).eq("blocked", false).limit(1000),
+    open().eq("featured", true).order("created_at", { ascending: false }).limit(6), // empty before script 0005
   ]);
   if (recent.error) throw new Error(recent.error.message);
   const found = (cityRows.data ?? []) as { city: string; type: string }[];
@@ -45,6 +46,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}{n > 0 && <small>{n}</small>}</Link>;
         })}
       </nav>
+
+      {!!featured.data?.length && !featured.error && (
+        <>
+          <h2>{t.featured}</h2>
+          <Cards className="latest" items={featured.data as Listing[]} empty={null} />
+        </>
+      )}
 
       <div className="row"><h2>{t.recent}</h2><Link href="/properties">{t.viewAll}</Link></div>
       <Cards className="latest" items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />

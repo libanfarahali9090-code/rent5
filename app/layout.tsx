@@ -20,14 +20,15 @@ export const metadata: Metadata = {
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { user } = await session();
+  const { db, user } = await session();
   const { t, locale } = await getText();
   const admin = await isAdmin();
+  const own = (await db.from("site_settings").select("value").eq("key", `announce_${locale}`).maybeSingle()).data as { value?: string } | null;
   return (
     <html lang={locale}>
       <body>
         <Suspense><Progress /></Suspense>
-        <div className="announce">{t.announce}</div>
+        <div className="announce">{own?.value || t.announce}</div>
         <Header signedIn={!!user} admin={admin} t={t} locale={locale} />
         <main><Suspense><Flash /></Suspense>{children}</main>
         <footer className="foot">

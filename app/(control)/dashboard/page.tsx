@@ -42,7 +42,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
 
   const name: string = profile.data?.name ?? "there";
   const listings = (mine.data ?? []) as Listing[];
-  const all = (books.data ?? []) as Booking[];
+  // Staff can read every booking; this page is only about your own
+  const all = ((books.data ?? []) as Booking[]).filter((b) => b.renter_id === user.id || b.listings?.owner_id === user.id);
   const got = all.filter((b) => b.listings?.owner_id === user.id);
   const sent = all.filter((b) => b.renter_id === user.id);
   const saved = ((favs.data ?? []) as unknown as { listings: Listing | null }[]).flatMap((r) => (r.listings ? [r.listings] : []));
@@ -90,7 +91,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             {row("/notifications", Bell, "Notifications", `${unread.count ?? 0} unread`)}
             {row("/listings/new", PlusCircle, "Add a property", "Free to list")}
             {row("/reset", KeyRound, "Password", "Change your password")}
-            {row("/help", CircleHelp, "Help", "Using RentSpace")}
+            {row("/support", CircleHelp, "Help requests", "Ask us or report a problem")}
+            {row("/verify", ShieldCheck, "Verify identity", "Get a badge on your listings")}
             <form action={logOut}><button><i><LogOut /></i><span>Log out</span></button></form>
           </div>
           <div className="helpcard">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { addReview } from "@/app/actions-admin";
 import { deleteListing, report, requestBooking, sendMessage } from "@/app/actions";
 import Gallery from "@/components/Gallery";
 import Share from "@/components/Share";
@@ -36,6 +37,15 @@ export default async function Page({ params }: Props) {
   const { listing: l, user } = await load((await params).id);
   if (!l) notFound();
   const mine = user?.id === l.owner_id;
+  // Until database script 0005 has been run these come back empty
+  const { db } = await session();
+  const [badge, found, may] = await Promise.all([
+    db.rpc("is_verified", { person: l.owner_id }),
+    db.from("reviews").select("id,user_id,rating,body,hidden,profiles!reviews_user_id_fkey(name)").eq("listing_id", l.id).eq("hidden", false).order("created_at", { ascending: false }).limit(50),
+    user && !mine ? db.rpc("can_review", { l: l.id }) : Promise.resolve({ data: false }),
+  ]);
+  const reviews = (Array.isArray(found.data) ? found.data : []) as unknown as { id: number; user_id: string; rating: number; body: string; profiles: { name: string } | null }[];
+  const stars = reviews.length ? (reviews.reduce((n, r) => n + r.rating, 0) / reviews.length).toFixed(1) : "";
   const id = <input type="hidden" name="listing_id" value={l.id} />;
   const host = l.profiles?.name ?? "Landlord";
   const hasMap = l.lat != null && l.lng != null;
@@ -105,8 +115,18 @@ export default async function Page({ params }: Props) {
           <h2 id="landlord">Landlord</h2>
           <div className="box host">
             <span className="avatar" aria-hidden="true">{host.slice(0, 1).toUpperCase()}</span>
-            <span><b>Hosted by {host}</b><br /><span className="m">{l.profiles ? `Member since ${new Date(l.profiles.created_at).getUTCFullYear()}` : ""}</span></span>
+            <span><b>Hosted by {host}</b>{badge.data === true && <span className="badge">✓ ID verified</span>}<br /><span className="m">{l.profiles ? `Member since ${new Date(l.profiles.created_at).getUTCFullYear()}` : ""}</span></span>
           </div>
+
+          {(reviews.length > 0 || may.data === true) && <h2 id="reviews">Reviews{stars && ` · ★ ${stars} (${reviews.length})`}</h2>}
+          {reviews.map((r) => <div className="box" key={r.id}><b>{"★".repeat(r.rating)}</b><p>{r.body}</p><small className="m">{r.profiles?.name}, who messaged this landlord</small></div>)}
+          {may.data === true && !reviews.some((r) => r.user_id === user?.id) && (
+            <form action={addReview} className="box stack">{id}
+              <label>Your rating<select name="rating" defaultValue="5">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} of 5</option>)}</select></label>
+              <label>Your experience<textarea name="body" minLength={3} maxLength={1000} required /></label>
+              <Submit className="btn">Post review</Submit>
+            </form>
+          )}
         </section>
 
         <aside className="box panel" id="book">

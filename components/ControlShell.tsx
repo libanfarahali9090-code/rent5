@@ -8,23 +8,23 @@ import { logOut } from "@/app/actions";
 // An item without an address is planned but not built, and is shown as such
 type Item = [label: string, href?: string];
 type Group = { name: string; icon: LucideIcon; items: Item[] };
-const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"]] };
+const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"], ["Help requests", "/support"], ["Verify identity", "/verify"]] };
 const ADMIN: Group[] = [
-  { name: "Overview", icon: LayoutDashboard, items: [["Overview", "/admin"], ["Analytics & reports"]] },
-  { name: "Properties", icon: Building2, items: [["Properties", "/admin/properties"], ["Property approvals", "/admin/approvals"], ["Categories & locations", "/admin/locations"], ["Featured listings"]] },
+  { name: "Overview", icon: LayoutDashboard, items: [["Overview", "/admin"], ["Analytics & reports", "/admin/analytics"]] },
+  { name: "Properties", icon: Building2, items: [["Properties", "/admin/properties"], ["Property approvals", "/admin/approvals"], ["Categories & locations", "/admin/locations"], ["Featured listings", "/admin/featured"]] },
   { name: "People", icon: Users, items: [["All users", "/admin/users"], ["Landlords", "/admin/users?role=landlord"], ["Tenants", "/admin/users?role=tenant"], ["Agencies", "/admin/users?role=agency"]] },
-  { name: "Trust & safety", icon: Flag, items: [["Listing reports", "/admin/reports"], ["Identity verification"], ["Reviews & ratings"]] },
-  { name: "Rentals", icon: BadgeCheck, items: [["Bookings"], ["Availability"], ["Enquiries & messages"]] },
-  { name: "Finance", icon: CircleDollarSign, items: [["Financial overview"], ["Transactions"], ["Deposits & refunds"], ["Commissions"], ["Landlord payouts"], ["Payment providers"]] },
-  { name: "Support", icon: Headset, items: [["Customer support"], ["Disputes & complaints"], ["Notifications"]] },
-  { name: "Website", icon: Globe, items: [["Website management"], ["Marketing campaigns"], ["Promotions & discounts"], ["Subscriptions"]] },
-  { name: "Administration", icon: Settings, items: [["Staff", "/admin/users?role=admin"], ["Roles & permissions"], ["Audit logs"], ["System settings"]] },
+  { name: "Trust & safety", icon: Flag, items: [["Listing reports", "/admin/reports"], ["Identity verification", "/admin/verification"], ["Reviews & ratings", "/admin/reviews"]] },
+  { name: "Rentals", icon: BadgeCheck, items: [["Bookings", "/admin/bookings"], ["Availability", "/admin/availability"], ["Enquiries & messages", "/admin/enquiries"]] },
+  { name: "Finance", icon: CircleDollarSign, items: [["Payments setup", "/admin/payments"], ["Transactions"], ["Deposits & refunds"], ["Commissions"], ["Landlord payouts"]] },
+  { name: "Support", icon: Headset, items: [["Customer support", "/admin/support"], ["Disputes & complaints", "/admin/support?kind=complaint"], ["Notifications", "/admin/notifications"]] },
+  { name: "Website", icon: Globe, items: [["Website management", "/admin/website"], ["Marketing campaigns"], ["Promotions & discounts"], ["Subscriptions"]] },
+  { name: "Administration", icon: Settings, items: [["Staff", "/admin/users?role=admin"], ["Roles & permissions", "/admin/roles"], ["Audit logs", "/admin/audit"], ["System settings", "/admin/settings"]] },
 ];
 
 export default function ControlShell({ name, admin, badges, children }: { name: string; admin: boolean; badges: Record<string, number>; children: React.ReactNode }) {
   const groups = admin ? [...ADMIN, MINE] : [MINE];
-  const path = usePathname(), role = useSearchParams().get("role");
-  const here = path + (role ? `?role=${role}` : "");
+  const path = usePathname(), params = useSearchParams(), role = params.get("role"), kind = params.get("kind");
+  const here = path + (role ? `?role=${role}` : kind ? `?kind=${kind}` : "");
   const [open, setOpen] = useState(false);
   const [narrow, setNarrow] = useState(false);
   useEffect(() => { try { setNarrow(localStorage.getItem("adm-narrow") === "1"); } catch {} }, []);
@@ -55,7 +55,7 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
                   {g.items.map(([label, href]) => (
                     <li key={label}>
                       {href ? <Link href={href} aria-current={href === here ? "page" : undefined}>{label}{badges[href] > 0 && <em>{badges[href]}</em>}</Link>
-                        : <span className="soon">{label}<small>Soon</small></span>}
+                        : <span className="soon">{label}<small>Needs payments</small></span>}
                     </li>
                   ))}
                 </ul>

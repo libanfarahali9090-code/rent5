@@ -27,6 +27,7 @@ const en = {
   company: "Company", support: "Support", footerText: "Find your space. Feel at home.",
   pill: "Homes for rent in Ethiopia",
   free: "FREE", freeNote: "No listing fee today",
+  featured: "Featured homes",
   perMonth: "month", beds: "bed", baths: "bath", details: "View details",
 };
 export type Text = typeof en;
@@ -60,6 +61,7 @@ const am: Text = {
   company: "ድርጅት", support: "ድጋፍ", footerText: "ቦታዎን ያግኙ። ቤትዎ ይሰማዎት።",
   pill: "በኢትዮጵያ የሚከራዩ ቤቶች",
   free: "በነጻ", freeNote: "በአሁኑ ጊዜ የመመዝገቢያ ክፍያ የለም",
+  featured: "ተመራጭ ቤቶች",
   perMonth: "በወር", beds: "መኝታ", baths: "መታጠቢያ", details: "ዝርዝር",
 };
 export const DICT = { en, am };
