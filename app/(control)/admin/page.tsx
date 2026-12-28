@@ -1,7 +1,6 @@
 import { AlertTriangle, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import Bars from "@/components/Bars";
-import PageHead from "@/components/PageHead";
 import { day, requireAdmin } from "@/lib/admin";
 import { contactEmail, settings } from "@/lib/settings";
 import { State } from "@/lib/status";
@@ -48,9 +47,15 @@ export default async function Page() {
 
   return (
     <>
-      <PageHead title="Overview" note="Live figures from your database.">
-        <Link className="btn" href="/admin/approvals">Review listings</Link>
-      </PageHead>
+      <header className="acommand">
+        <div>
+          <p>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Addis_Ababa" })}</p>
+          <h1>RentSpace today</h1>
+          <strong>{live.count ?? "–"}</strong>
+          <p>{live.count === 1 ? "home" : "homes"} live on the website</p>
+        </div>
+        <Link className="btn" href="/admin/approvals">{waiting.count ? `Review ${waiting.count} waiting` : "Review listings"}</Link>
+      </header>
       {failed && <p className="box error" role="alert">Some figures could not be loaded.</p>}
       <div className="astats">
         {stats.map(([label, n, href]) => <Link key={label} className="box" href={href}><span>{label}</span><b>{n ?? "–"}</b></Link>)}

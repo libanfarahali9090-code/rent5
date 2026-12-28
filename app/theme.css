@@ -321,3 +321,54 @@ input[type=checkbox],input[type=radio]{accent-color:var(--n)}
  .infopage .band{margin:0 -4vw;border-radius:0 0 28px 28px;padding:12px 4vw 46px}
  .infopage .info{margin:-24px 0 0}
 }
+
+/* Premium finish: cities, how it works, why, call to action, questions, footer */
+.homepage .towns a{position:relative;overflow:hidden;min-height:170px;border:1px solid #F4C27A40;background:linear-gradient(160deg,#1d2a4d 0%,var(--n) 62%)}
+.towns a i{position:absolute;top:14px;left:14px;right:8px;font:800 30px/1.15 "Noto Sans Ethiopic Variable",system-ui,sans-serif;font-style:normal;color:#F4C27A;opacity:.9;overflow-wrap:anywhere}
+.towns a b,.towns a span{position:relative}
+.towns a span{min-height:20px}.towns a b:last-child{margin-bottom:20px}
+
+.flow,.why,.homepage .faq{list-style:none;margin:0;padding:0;border-radius:24px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:26px 22px;color:#fff;background:radial-gradient(circle at 100% 0,#F4C27A22,transparent 45%),var(--n)}
+.flow li{position:relative;display:flex;gap:14px}
+.flow i,.why i{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;font-size:20px}
+.flow i{border:1px solid var(--gold);background:var(--n);color:var(--gold)}
+.flow h3,.why h3{margin:0;font-size:16px}.flow p,.why p{margin:4px 0 0;font-size:14px;line-height:1.55}
+.flow h3{color:#fff}.flow p{color:#b9c2d6}
+.flow li:not(:last-child)::after{content:"";position:absolute;display:none}
+
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid #EADFCF;box-shadow:0 18px 40px -28px #0B132B55}
+.why li{display:flex;gap:14px;padding:22px}
+.why li+li{border-left:1px solid #EADFCF}
+.why i{background:var(--n);color:var(--gold)}
+.why h3{color:var(--n)}.why p{color:var(--m)}
+
+.homepage .promo{position:relative;isolation:isolate;padding:40px 30px;border-radius:26px;box-shadow:0 24px 44px -26px #0B132Bcc}
+.homepage .promo::before{content:"";position:absolute;inset:10px;z-index:-1;border:1px solid #F4C27A66;border-radius:18px;pointer-events:none}
+.homepage .promo .btn{box-shadow:0 10px 24px -10px #F4C27Aaa;border-radius:30px}
+
+.homepage .faq{background:#fff;border:1px solid #EADFCF;box-shadow:0 18px 40px -28px #0B132B55;padding:0 20px}
+.homepage .faq details{margin:0;border:0;border-radius:0;background:none;padding:0}
+.homepage .faq details+details{border-top:1px solid #EADFCF}
+.homepage .faq summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;padding:18px 0;cursor:pointer}
+.homepage .faq summary::-webkit-details-marker{display:none}
+.homepage .faq summary::after{content:"+";display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #F4C27A;color:#875A12;font-size:19px;font-weight:400;line-height:1}
+.homepage .faq details[open] summary::after{content:"\2212";background:var(--n);border-color:var(--n);color:var(--gold)}
+.homepage .faq p{margin:0 0 18px;color:var(--m)}
+
+.foot{position:relative;background:linear-gradient(180deg,#131f3d 0,var(--n) 220px);border-top:1px solid #F4C27A80}
+.foot h3{color:var(--gold);font-size:14px}
+.foot .copy{border-color:#F4C27A33;color:#8d97ad}
+
+@media(max-width:760px){
+ .homepage .towns a{width:150px;min-height:184px}
+ .flow,.why{grid-template-columns:minmax(0,1fr);gap:0}
+ .flow{padding:22px 18px}
+ .flow li:not(:last-child){padding-bottom:22px}
+ .flow li:not(:last-child)::after{display:block;left:22px;right:auto;top:46px;bottom:0;width:1px;height:auto;background:linear-gradient(#F4C27A99,#F4C27A1a)}
+ .why li{padding:18px}.why li+li{border-left:0;border-top:1px solid #EADFCF}
+ .homepage .promo{padding:32px 24px}
+ /* The navy footer runs behind the bottom bar, with no pale strip under it */
+ body:has(.foot):not(:has(.adm)){padding-bottom:0}
+ body:not(:has(.adm)) .foot{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding-bottom:96px}
+}
