@@ -6,6 +6,7 @@ import Flash from "@/components/Flash";
 import { BottomBar, Header } from "@/components/Nav";
 import Progress from "@/components/Progress";
 import { getText } from "@/lib/locale";
+import { settings } from "@/lib/settings";
 import { isAdmin, session } from "@/lib/supabase-server";
 import { CITIES } from "@/lib/types";
 import "@fontsource-variable/inter";
@@ -20,15 +21,15 @@ export const metadata: Metadata = {
 };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  const { db, user } = await session();
+  const { user } = await session();
   const { t, locale } = await getText();
   const admin = await isAdmin();
-  const own = (await db.from("site_settings").select("value").eq("key", `announce_${locale}`).maybeSingle()).data as { value?: string } | null;
+  const site = await settings();
   return (
     <html lang={locale}>
       <body>
         <Suspense><Progress /></Suspense>
-        <div className="announce">{own?.value || t.announce}</div>
+        {site.announcement_on !== "off" && <div className="announce">{site.announcement || t.announce}</div>}
         <Header signedIn={!!user} admin={admin} t={t} locale={locale} />
         <main><Suspense><Flash /></Suspense>{children}</main>
         <footer className="foot">

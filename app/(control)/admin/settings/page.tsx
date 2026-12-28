@@ -1,17 +1,19 @@
 import PageHead from "@/components/PageHead";
 import { requireAdmin } from "@/lib/admin";
+import { contactEmail, contactPhone, settings } from "@/lib/settings";
 import { BOOKING_ENABLED } from "@/lib/types";
 
 export const metadata = { title: "System settings" };
 
 export default async function Page() {
   const { db } = await requireAdmin();
-  const script = !(await db.from("audit_log").select("id", { head: true, count: "exact" })).error;
+  const site = await settings();
+  const script = !(await db.from("tickets").select("id", { head: true, count: "exact" })).error;
   const rows: [string, boolean, string][] = [
-    ["Latest database script (0005)", script, "Run it in Supabase > SQL Editor"],
+    ["Latest database script (0006)", script, "Run it in Supabase > SQL Editor"],
     ["Website address", !!process.env.NEXT_PUBLIC_SITE_URL, "Set NEXT_PUBLIC_SITE_URL in Vercel"],
-    ["Public contact email", !!process.env.NEXT_PUBLIC_CONTACT_EMAIL, "Set NEXT_PUBLIC_CONTACT_EMAIL in Vercel"],
-    ["Public contact phone", !!process.env.NEXT_PUBLIC_CONTACT_PHONE, "Set NEXT_PUBLIC_CONTACT_PHONE in Vercel"],
+    ["Public contact email", !!contactEmail(site), "Add it in Website settings"],
+    ["Public contact phone", !!contactPhone(site), "Add it in Website settings"],
     ["Online booking", BOOKING_ENABLED, "Off until the legal rules are confirmed"],
     ["Online payments", false, "No payment provider is connected"],
   ];

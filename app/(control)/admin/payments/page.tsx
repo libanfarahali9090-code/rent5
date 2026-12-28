@@ -15,7 +15,7 @@ export default async function Page() {
       </div>
       <div className="box stack">
         <h2>Marketing campaigns</h2>
-        <p>Emails or SMS need a sending service and members’ permission. Until then you can use Notifications to reach members on the site.</p>
+        <p>Emails or SMS need a sending service and members’ permission. Until then you can use Announcements to reach members on the site.</p>
       </div>
     </>
   );

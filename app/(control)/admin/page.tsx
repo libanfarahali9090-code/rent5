@@ -3,6 +3,7 @@ import Link from "next/link";
 import Bars from "@/components/Bars";
 import PageHead from "@/components/PageHead";
 import { day, requireAdmin } from "@/lib/admin";
+import { contactEmail, settings } from "@/lib/settings";
 import { State } from "@/lib/status";
 import { CITIES, TYPES } from "@/lib/types";
 
@@ -13,6 +14,7 @@ type Member = { id: string; name: string; created_at: string };
 
 export default async function Page() {
   const { db } = await requireAdmin();
+  const site = await settings();
   const listings = () => db.from("listings").select("id", { count: "exact", head: true });
   const role = (r: string) => db.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", r);
   const since = new Date(); since.setUTCDate(1); since.setUTCHours(0, 0, 0, 0); since.setUTCMonth(since.getUTCMonth() - 5);
@@ -59,7 +61,7 @@ export default async function Page() {
         <ul className="alist">
           {!!waiting.count && <li><AlertTriangle /> <Link href="/admin/approvals">{waiting.count} listing{waiting.count > 1 ? "s" : ""} waiting for approval</Link></li>}
           {!waiting.count && <li><CircleCheck /> <span>No listings waiting for approval</span></li>}
-          {!process.env.NEXT_PUBLIC_CONTACT_EMAIL && <li><AlertTriangle /> <span>No public contact email is set</span></li>}
+          {!contactEmail(site) && <li><AlertTriangle /> <Link href="/admin/website">No public contact email is set</Link></li>}
         </ul>
       </section>
 

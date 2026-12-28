@@ -13,24 +13,6 @@ function done(path: string, error: { message: string } | null, note: string): ne
   redirect(`${page}?${q}`);
 }
 
-export async function setFeatured(f: FormData) {
-  const { db } = await requireUser();
-  const value = f.get("value") === "true";
-  const { error } = await db.rpc("set_featured", { listing: Number(f.get("id")), value });
-  done("/admin/featured", error, value ? "Now featured on the home page." : "No longer featured.");
-}
-export async function saveWebsite(f: FormData) {
-  const { db } = await requireUser();
-  const { error } = await db.from("site_settings").upsert([
-    { key: "announce_en", value: text(f, "announce_en") }, { key: "announce_am", value: text(f, "announce_am") },
-  ]);
-  done("/admin/website", error, "Saved.");
-}
-export async function sendBroadcast(f: FormData) {
-  const { db } = await requireUser();
-  const { data, error } = await db.rpc("broadcast", { body: text(f, "body"), link: text(f, "link") || "/", audience: text(f, "audience") });
-  done("/admin/notifications", error, `Sent to ${data} member${data === 1 ? "" : "s"}.`);
-}
 export async function answerTicket(f: FormData) {
   const { db } = await requireUser();
   const { error } = await db.rpc("answer_ticket", { ticket: Number(f.get("id")), answer: text(f, "reply") });
@@ -52,16 +34,6 @@ export async function hideReview(f: FormData) {
   const value = f.get("value") === "true";
   const { error } = await db.rpc("hide_review", { review: Number(f.get("id")), value });
   done("/admin/reviews", error, value ? "Review hidden." : "Review restored.");
-}
-export async function setRole(f: FormData) {
-  const { db } = await requireUser();
-  const user_id = text(f, "user_id"), role = text(f, "role");
-  const back = `/admin/roles?q=${encodeURIComponent(text(f, "q"))}`;
-  if (!["admin", "agency"].includes(role)) done(back, { message: "Unknown role." }, "");
-  const { error } = f.get("remove")
-    ? await db.from("user_roles").delete().eq("user_id", user_id).eq("role", role)
-    : await db.from("user_roles").insert({ user_id, role });
-  done(back, error, "Roles updated.");
 }
 /** The photo is uploaded from the browser first; this records the request */
 export async function submitVerification(path: string): Promise<string> {

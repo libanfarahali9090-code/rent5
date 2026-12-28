@@ -19,13 +19,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const { t, locale } = await getText();
   const db = await server();
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
-  const [recent, cityRows, featured] = await Promise.all([
+  const [recent, cityRows, picks] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(6),
     db.from("listings").select("city,type").eq("published", true).eq("blocked", false).limit(1000),
-    open().eq("featured", true).order("created_at", { ascending: false }).limit(6), // empty before script 0005
+    // Chosen by an administrator; empty until migration 0005 has been run
+    db.from("featured").select("listing_id").order("created_at", { ascending: false }).limit(6),
   ]);
   if (recent.error) throw new Error(recent.error.message);
   const found = (cityRows.data ?? []) as { city: string; type: string }[];
+  const ids = (picks.data ?? []).map((p) => p.listing_id);
+  const featured = ids.length ? ((await open().in("id", ids)).data ?? []) as Listing[] : [];
 
   return (
     <div className="homepage">
@@ -47,12 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         })}
       </nav>
 
-      {!!featured.data?.length && !featured.error && (
-        <>
-          <h2>{t.featured}</h2>
-          <Cards className="latest" items={featured.data as Listing[]} empty={null} />
-        </>
-      )}
+      {featured.length > 0 && <><h2>{t.featured}</h2><Cards className="latest" items={featured} empty={null} /></>}
 
       <div className="row"><h2>{t.recent}</h2><Link href="/properties">{t.viewAll}</Link></div>
       <Cards className="latest" items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />

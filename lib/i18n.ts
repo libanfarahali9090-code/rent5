@@ -8,7 +8,7 @@ const en = {
   heroText: "Discover rooms, apartments and houses across Ethiopia. Find your next home with confidence.",
   exploreCta: "Explore Properties", city: "City", allCities: "All cities", category: "Property type", allTypes: "All types",
   minRent: "Minimum rent (ETB)", maxRent: "Maximum rent (ETB)",
-  categories: "Browse by category", recent: "Recently added", viewAll: "View all", noHomes: "No homes listed yet. Be the first to list one.",
+  categories: "Browse by category", recent: "Recently added", featured: "Featured homes", viewAll: "View all", noHomes: "No homes listed yet. Be the first to list one.",
   cities: "Popular cities", homeCount: "home", homesCount: "homes",
   how: "How RentSpace works",
   how1: "Search", how1t: "Filter by city, type and rent, and compare homes on the map.",
@@ -27,7 +27,6 @@ const en = {
   company: "Company", support: "Support", footerText: "Find your space. Feel at home.",
   pill: "Homes for rent in Ethiopia",
   free: "FREE", freeNote: "No listing fee today",
-  featured: "Featured homes",
   perMonth: "month", beds: "bed", baths: "bath", details: "View details",
 };
 export type Text = typeof en;
@@ -42,7 +41,7 @@ const am: Text = {
   heroText: "በመላው ኢትዮጵያ ክፍሎችን፣ አፓርታማዎችን እና ቤቶችን ያግኙ።",
   exploreCta: "ንብረቶችን ያስሱ", city: "ከተማ", allCities: "ሁሉም ከተሞች", category: "የንብረት ዓይነት", allTypes: "ሁሉም ዓይነቶች",
   minRent: "ዝቅተኛ ኪራይ (ብር)", maxRent: "ከፍተኛ ኪራይ (ብር)",
-  categories: "በምድብ ይፈልጉ", recent: "በቅርቡ የተጨመሩ", viewAll: "ሁሉንም ይመልከቱ", noHomes: "እስካሁን የተመዘገበ ቤት የለም። የመጀመሪያው ይሁኑ።",
+  categories: "በምድብ ይፈልጉ", recent: "በቅርቡ የተጨመሩ", featured: "ተለይተው የቀረቡ ቤቶች", viewAll: "ሁሉንም ይመልከቱ", noHomes: "እስካሁን የተመዘገበ ቤት የለም። የመጀመሪያው ይሁኑ።",
   cities: "ታዋቂ ከተሞች", homeCount: "ቤት", homesCount: "ቤቶች",
   how: "RentSpace እንዴት ይሠራል",
   how1: "ይፈልጉ", how1t: "በከተማ፣ በዓይነት እና በኪራይ ዋጋ ይለዩ፤ በካርታ ያወዳድሩ።",
@@ -61,7 +60,6 @@ const am: Text = {
   company: "ድርጅት", support: "ድጋፍ", footerText: "ቦታዎን ያግኙ። ቤትዎ ይሰማዎት።",
   pill: "በኢትዮጵያ የሚከራዩ ቤቶች",
   free: "በነጻ", freeNote: "በአሁኑ ጊዜ የመመዝገቢያ ክፍያ የለም",
-  featured: "ተመራጭ ቤቶች",
   perMonth: "በወር", beds: "መኝታ", baths: "መታጠቢያ", details: "ዝርዝር",
 };
 export const DICT = { en, am };
