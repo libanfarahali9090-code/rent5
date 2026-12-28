@@ -1,13 +1,14 @@
 import { CircleHelp, Flag, Mail, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { contactEmail, contactPhone, settings } from "@/lib/settings";
 import { CATEGORIES } from "@/lib/types";
 
 export const metadata = { title: "Contact us", alternates: { canonical: "/contact" } };
 
-export default function Page() {
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
-  // Optional: set NEXT_PUBLIC_CONTACT_PHONE (for example +2519...) to show call and WhatsApp
-  const phone = process.env.NEXT_PUBLIC_CONTACT_PHONE;
+export default async function Page() {
+  // Set in Admin > Website settings. A phone number also shows call and WhatsApp.
+  const site = await settings();
+  const email = contactEmail(site), phone = contactPhone(site);
   return (
     <div className="contact">
       <div className="intro">
