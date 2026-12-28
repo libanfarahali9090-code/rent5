@@ -1,5 +1,5 @@
 import { House } from "lucide-react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import Flash from "@/components/Flash";
@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   title: { default: "RentSpace: property for rent in Ethiopia", template: "%s | RentSpace" },
   description: "Find rooms, apartments, houses and commercial space for rent across Ethiopia.",
 };
+
+export const viewport: Viewport = { themeColor: "#0B132B" };
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const { user } = await session();
