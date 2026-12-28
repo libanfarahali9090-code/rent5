@@ -185,3 +185,36 @@ h1,h2,h3{font-family:"Inter Variable","Noto Sans Ethiopic Variable",system-ui,sa
  .hx{overflow:hidden;isolation:isolate}
  .hx::before{content:"";position:absolute;inset:0;z-index:-1;background:inherit;animation:drift 18s ease-in-out infinite alternate}
 }
+
+/* Home page layout */
+.homepage h2{margin:40px 0 14px}
+.homepage .row{align-items:baseline}
+.homepage .hx-search+h2{margin-top:8px}
+.homepage .cats{align-items:stretch}
+.homepage .towns a{min-height:104px}
+.homepage .promo{margin-top:40px}
+@media(min-width:900px){.homepage .latest{grid-template-columns:repeat(3,minmax(0,1fr))}.homepage .latest .card img,.homepage .latest .card .noimg{height:250px}}
+@media(max-width:760px){
+ .homepage h2{margin:28px 0 12px;font-size:20px}
+ .homepage .hx{height:240px}
+ /* Both choices fit on the phone: city and type, then a full-width button */
+ .homepage .hx-search.search{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:-40px}
+ .homepage .hx-search.search label:nth-child(2){display:flex}
+ .homepage .hx-search.search svg.lucide{flex:none}
+ .homepage .hx-search.search label>svg.lucide{display:none}
+ .homepage .hx-search.search label>span{min-width:0;width:100%;padding:4px 6px}
+ .homepage .hx-search.search select{width:100%}
+ .homepage .hx-search.search .btn{grid-column:1/-1;width:100%;justify-content:center}
+ /* Rows you swipe, so the page stays short */
+ .homepage :is(.cats,.latest,.towns){display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -4vw;padding:2px 4vw 12px;scroll-padding-inline:4vw;scrollbar-width:none}
+ .homepage :is(.cats,.latest,.towns)>*{flex:none;scroll-snap-align:start}
+ .homepage .cats a{width:92px;justify-content:flex-start}
+ .homepage .latest>.card{width:88%}.homepage .latest>.card:only-child{width:100%}.homepage .latest>.box{width:100%}
+ .homepage .latest .card img,.homepage .latest .card .noimg{height:190px}
+ .homepage .towns a{width:148px;min-height:96px}
+ .homepage .trust{gap:8px}
+ .homepage .trust .box{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-content:start;padding:14px;margin:0}
+ .homepage .trust svg.lucide{grid-row:span 2;width:26px;height:26px;margin:2px auto 0}
+ .homepage .trust h3{margin:0;font-size:16px}.homepage .trust p{margin:2px 0 0;font-size:14px}
+}
+@media(min-width:761px) and (max-width:900px){.homepage .hx-search.search{grid-template-columns:repeat(2,minmax(0,1fr))}}

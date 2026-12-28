@@ -12,7 +12,7 @@ export default function Towns({ found, t, locale, limit = 8 }: { found: string[]
       {cities.map((c) => (
         <Link key={c.slug} href={`/ethiopia/${c.slug}`}>
           <b>{locale === "am" ? c.am : c.name}</b>
-          <span>{counts.get(c.name) ?? 0} {counts.get(c.name) === 1 ? t.homeCount : t.homesCount}</span>
+          {counts.has(c.name) && <span>{counts.get(c.name)} {counts.get(c.name) === 1 ? t.homeCount : t.homesCount}</span>}
         </Link>
       ))}
     </div>

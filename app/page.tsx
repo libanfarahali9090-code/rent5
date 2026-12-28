@@ -27,7 +27,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const found = (cityRows.data ?? []) as { city: string; type: string }[];
 
   return (
-    <>
+    <div className="homepage">
       {/* Photo-only banner; the heading stays for screen readers and search engines */}
       <section className="hx"><h1 className="sr">{t.heroTitle}</h1></section>
       <form id="search" action="/properties" className="search hx-search">
@@ -41,18 +41,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <nav className="cats" aria-label={t.categories}>
         {CATEGORIES.map((c) => {
           const Icon = ICONS[c.type];
-          return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}<small>{found.filter((r) => r.type === c.type).length}</small></Link>;
+          const n = found.filter((r) => r.type === c.type).length;
+          return <Link key={c.slug} href={`/${c.slug}`}><i><Icon /></i>{typeLabel(t, c.type)}{n > 0 && <small>{n}</small>}</Link>;
         })}
       </nav>
 
       <div className="row"><h2>{t.recent}</h2><Link href="/properties">{t.viewAll}</Link></div>
-      <Cards items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />
+      <Cards className="latest" items={(recent.data ?? []) as Listing[]} empty={<Link href="/listings/new">{t.noHomes}</Link>} />
 
       <h2>{t.cities}</h2>
       <Towns found={found.map((r) => r.city)} t={t} locale={locale} />
 
       <h2>{t.how}</h2>
-      <section className="trust">
+      <section className="trust steps">
         <div className="box"><Search /><h3>1. {t.how1}</h3><p>{t.how1t}</p></div>
         <div className="box"><MessageCircle /><h3>2. {t.how2}</h3><p>{t.how2t}</p></div>
         <div className="box"><HomeIcon /><h3>3. {t.how3}</h3><p>{t.how3t}</p></div>
@@ -65,8 +66,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="box"><Flag /><h3>{t.why3}</h3><p>{t.why3t}</p></div>
       </section>
 
+      <section className="promo">
+        <div><h2>{t.ctaTitle}</h2><p>{t.ctaText}</p></div>
+        <Link className="btn" href="/listings/new">{t.list} <ArrowRight /></Link>
+      </section>
+
       <h2>{t.faq}</h2>
       <Faq t={t} />
-    </>
+    </div>
   );
 }
