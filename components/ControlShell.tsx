@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logOut } from "@/app/actions";
+import InstallApp from "@/components/InstallApp";
 
 // An item without an address is planned but not built, and is shown as such
 type Item = [label: string, href?: string];
@@ -67,6 +68,7 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
           })}
         </nav>
         <Link className="aback" href="/"><ExternalLink /><span>View website</span></Link>
+        <InstallApp className="aout" />
         <form action={logOut}><button className="aout"><LogOut /><span>Log out</span></button></form>
         <button className="acollapse" onClick={collapse} aria-label={narrow ? "Expand menu" : "Collapse menu"}>{narrow ? <ChevronsRight /> : <><ChevronsLeft /> <span>Collapse</span></>}</button>
       </aside>

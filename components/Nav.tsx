@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { logOut, setLanguage } from "@/app/actions";
+import InstallApp from "@/components/InstallApp";
 import type { Locale, Text } from "@/lib/i18n";
 
 function Language({ locale, t }: { locale: Locale; t: Text }) {
@@ -78,6 +79,7 @@ export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admi
           </nav>
           <div className="dfoot">
             <Link className="btn gold" href="/listings/new" onClick={close}><Plus /> {t.list}</Link>
+            <InstallApp className="btn alt" />
             <div>
               <Language locale={locale} t={t} />
               {signedIn && <form action={logOut}><button className="lang"><LogOut /> {t.logout}</button></form>}
