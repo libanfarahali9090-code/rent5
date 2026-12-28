@@ -28,16 +28,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <>
-      <section className="hx">
-        <span className="pill">{t.pill}</span>
-        <h1>{t.list} <strong>{t.free}</strong></h1>
-        <p>{t.ctaText}</p>
-        <div className="ctas">
-          <Link className="btn gold" href="/listings/new">{t.list} <ArrowRight /></Link>
-          <Link className="btn alt" href="/properties">{t.exploreCta}</Link>
-        </div>
-        <small><ShieldCheck /> {t.freeNote}</small>
-      </section>
+      {/* Photo-only banner; the heading stays for screen readers and search engines */}
+      <section className="hx"><h1 className="sr">{t.heroTitle}</h1></section>
       <form id="search" action="/properties" className="search hx-search">
         <label><MapPin /><span>{t.city}<select name="city" defaultValue=""><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></span></label>
         <label><Building2 /><span>{t.category}<select name="type" defaultValue=""><option value="">{t.allTypes}</option>{TYPES.map((v) => <option key={v} value={v}>{typeLabel(t, v)}</option>)}</select></span></label>

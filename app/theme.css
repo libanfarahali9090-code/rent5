@@ -113,11 +113,8 @@ h1,h2,h3{font-family:"Inter Variable","Noto Sans Ethiopic Variable",system-ui,sa
  body{background:var(--cream)}
  .bar{border-top:0}
 
- /* Home: promotion banner, one-line search */
- .hx{margin:0 -4vw;border-radius:0 0 28px 28px;padding:120px 4vw 56px;background:linear-gradient(180deg,#0B132B00 0,#0B132B99 110px,#0B132B 230px),url(/hero.jpg) top/auto 260px no-repeat,var(--n)}
- .hx h1{font-size:34px;margin:12px 0 8px}.hx h1 strong{font-size:88px}
- .hx p{font-size:15px}
- .hx .ctas{display:grid;gap:10px;margin-top:16px}.hx .ctas .btn{justify-content:center;border-radius:30px;min-height:50px}
+ /* Home: photo banner, one-line search */
+ .hx{margin:0 -4vw;border-radius:0 0 28px 28px;padding:0;height:280px;background:url(/hero.jpg) center/cover}
  .hx-search.search{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:-32px auto 18px;width:100%;padding:8px;border-radius:20px}
  .hx-search.search label:not(:first-child){display:none}
  .hx-search.search label{border:0;margin:0}
@@ -155,8 +152,5 @@ h1,h2,h3{font-family:"Inter Variable","Noto Sans Ethiopic Variable",system-ui,sa
  .amain{padding-bottom:96px}
 }
 
-/* Top promotion banner */
-.hx .pill{display:inline-block;border:1px solid #F4C27A99;color:var(--gold);background:#0B132Bcc;border-radius:30px;padding:5px 14px;font-size:12px;font-weight:700}
-.hx h1 strong{display:block;color:var(--gold);font-size:clamp(88px,13vw,170px);line-height:1;letter-spacing:-.03em}
-.hx small{display:flex;gap:6px;align-items:center;margin-top:14px;color:var(--gold);font-weight:600}
-@media(max-width:760px){.hx h1 strong{font-size:88px}.hx small{justify-content:center}}
+/* Photo-only top banner */
+.hx{padding:0;height:clamp(280px,36vw,460px);background:url(/hero.jpg) center/cover}
