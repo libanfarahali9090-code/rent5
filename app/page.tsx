@@ -1,7 +1,7 @@
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import HomeMap from "@/components/HomeMap";
+import HomeTop from "@/components/HomeTop";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
 import { server } from "@/lib/supabase-server";
@@ -45,21 +45,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <div className="showcase">
-      {/* Picture only; the words are for screen readers */}
-      <a className="big" href={ad?.link ?? "/listings/new"} aria-label={ad?.title ?? t.list}>
-        <img src={ad?.image || "/hero.jpg"} alt="" fetchPriority="high" />
-      </a>
-      <h1>{t.heroTitle}</h1>
-      <details className="find" id="search">
-        <summary><Search /> {t.search}</summary>
+      <HomeTop pins={places.data ?? []} search={t.search} hint={`${t.city} · ${t.category} · ETB`} show={t.showMap} hide={t.hideMap}>
         <form action="/properties">
           <label>{t.city}<select name="city" defaultValue=""><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></label>
           <label>{t.category}<select name="type" defaultValue=""><option value="">{t.allTypes}</option>{TYPES.map((v) => <option key={v} value={v}>{typeLabel(t, v)}</option>)}</select></label>
           <label>{t.maxRent}<input name="max" type="number" min="1" placeholder="ETB" /></label>
           <button><Search /> {t.search}</button>
         </form>
-      </details>
-      <HomeMap pins={places.data ?? []} show={t.showMap} hide={t.hideMap} />
+      </HomeTop>
+      {/* Picture only; the words are for screen readers */}
+      <a className="big" href={ad?.link ?? "/listings/new"} aria-label={ad?.title ?? t.list}>
+        <img src={ad?.image || "/hero.jpg"} alt="" fetchPriority="high" />
+      </a>
+      <h1>{t.heroTitle}</h1>
       {first ? <Link className="lead" href={`/listings/${first.id}`}>{card(first)}</Link> : (
         <Link className="lead" href="/listings/new"><img src="/hero.jpg" alt="" /><span><b>{t.noHomes}</b></span></Link>
       )}
