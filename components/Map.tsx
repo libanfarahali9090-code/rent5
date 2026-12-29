@@ -5,15 +5,17 @@ import { CENTER, money } from "@/lib/types";
 
 export type Pin = { id: number; title: string; price: number; lat: number | null; lng: number | null };
 
-export default function MapView({ pins = [], center, zoom = 12, onPick, start }: {
+export default function MapView({ pins = [], center, zoom = 12, onPick, start, fit }: {
   pins?: Pin[]; center?: [number, number]; zoom?: number; onPick?: (lat: number, lng: number) => void;
   /** Where to look first, without placing a marker */
   start?: [number, number];
+  /** Move the view so every marker is visible */
+  fit?: boolean;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const pick = useRef(onPick);
   pick.current = onPick;
-  const key = JSON.stringify([pins, center, zoom, start]);
+  const key = JSON.stringify([pins, center, zoom, start, fit]);
 
   useEffect(() => {
     let cancelled = false, remove = () => {};
@@ -38,6 +40,11 @@ export default function MapView({ pins = [], center, zoom = 12, onPick, start }:
         const tag = document.createElement("button");
         tag.type = "button"; tag.className = "pin"; tag.textContent = money(p.price); tag.setAttribute("aria-label", a.textContent);
         new Marker({ element: tag, anchor: "bottom" }).setLngLat([p.lng, p.lat]).setPopup(new Popup({ offset: 34 }).setDOMContent(a)).addTo(map);
+      }
+      const at = pins.filter((p) => p.lat != null && p.lng != null).map((p) => [p.lng!, p.lat!] as const);
+      if (fit && at.length) {
+        const x = at.map((p) => p[0]), y = at.map((p) => p[1]);
+        map.fitBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 60, maxZoom: 13, duration: 0 });
       }
       if (pick.current) {
         let marker: InstanceType<typeof Marker> | null = center ? new Marker({ color: "#102C46" }).setLngLat(center).addTo(map) : null;

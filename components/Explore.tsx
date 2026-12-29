@@ -90,7 +90,7 @@ export default async function Explore({ s, path, title, intro, fixedType, fixedC
 
         <aside className="mapside">
           <div className="maphead"><h3><MapPin /> Map</h3><span>{items.filter((l) => l.lat != null && l.lng != null).length} on the map</span></div>
-          <MapView start={focus} pins={items.map(({ id, title, price, lat, lng }) => ({ id, title, price, lat, lng }))} />
+          <MapView start={focus} fit={!focus} pins={items.map(({ id, title, price, lat, lng }) => ({ id, title, price, lat, lng }))} />
         </aside>
       </div>
     </>
