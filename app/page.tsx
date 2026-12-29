@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import Cards from "@/components/Cards";
 import Faq from "@/components/Faq";
+import Switcher from "@/components/prototype/Switcher";
+import { NAMES, VariantA, VariantB, VariantC } from "@/components/prototype/Variants";
 import Towns from "@/components/Towns";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
@@ -30,8 +32,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const ids = (picks.data ?? []).map((p) => p.listing_id);
   const featured = ids.length ? ((await open().in("id", ids)).data ?? []) as Listing[] : [];
 
+  // PROTOTYPE: design choices are offered on preview copies only, never on the live site
+  const preview = process.env.VERCEL_ENV !== "production";
+  const variant = preview && s.variant in NAMES ? s.variant : "now";
+  const switcher = preview && <Switcher current={variant} names={NAMES} />;
+  if (variant !== "now") {
+    const homes = [...featured, ...((recent.data ?? []) as Listing[]).filter((l) => !featured.some((f) => f.id === l.id))];
+    const View = { A: VariantA, B: VariantB, C: VariantC }[variant as keyof typeof NAMES];
+    return <><View t={t} locale={locale} homes={homes} found={found} />{switcher}</>;
+  }
+
   return (
     <div className="homepage">
+      {switcher}
       {/* Photo-only banner; the heading stays for screen readers and search engines */}
       <section className="hx"><h1 className="sr">{t.heroTitle}</h1></section>
       <form id="search" action="/properties" className="search hx-search">
