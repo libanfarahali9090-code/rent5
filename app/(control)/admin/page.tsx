@@ -88,7 +88,7 @@ export default async function Page() {
 
       <section className="box">
         <h2>Money and bookings</h2>
-        <p className="m">Online booking and payments are not switched on, so there are no bookings, rental value, commission, payouts, refunds or transactions to report.</p>
+        <p className="m">Online booking is not switched on. See <Link href="/admin/payments">payments</Link>, <Link href="/admin/deposits">deposits</Link> and <Link href="/admin/commissions">agent commissions</Link>.</p>
       </section>
     </>
   );

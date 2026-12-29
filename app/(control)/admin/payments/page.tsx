@@ -41,7 +41,7 @@ export default async function Page() {
           </div>
         </>
       )}
-      <p className="m">Refunds are made from your Chapa dashboard. Deposits, commissions and payouts are not built: RentSpace does not hold other people&apos;s money.</p>
+      <p className="m">Refunds of these payments are made from your Chapa dashboard. RentSpace does not hold other people&apos;s money.</p>
     </>
   );
 }
