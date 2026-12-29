@@ -16,6 +16,8 @@ A new project runs all of them; an existing project runs only the new ones.
 
 Migration 0005 adds the admin management tools: blocking users, giving roles, website settings, announcements, featured listings and an activity log.
 
+Migration 0007 adds payments through Chapa for featured listings and listing plans. Set CHAPA_SECRET_KEY and SUPABASE_SERVICE_ROLE_KEY on the server.
+
 ## Setup
 1. Install Node.js 22 or newer.
 2. Create a Supabase project and run each file in `supabase/migrations`.

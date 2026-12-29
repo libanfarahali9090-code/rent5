@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { server } from "@/lib/supabase-server";
 
-export type Settings = Partial<Record<"announcement" | "announcement_on" | "contact_email" | "contact_phone", string>>;
+export type Settings = Partial<Record<"announcement" | "announcement_on" | "contact_email" | "contact_phone" | "featured_price" | "plan_price", string>>;
 
 /** Website settings saved by an administrator. Empty until migration 0005 has been run. */
 export const settings = cache(async (): Promise<Settings> => {

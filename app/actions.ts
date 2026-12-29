@@ -146,6 +146,8 @@ export async function saveListing(id: number | null, f: FormData, photos: string
     : { status: text(f, "intent") === "draft" ? "draft" : "pending" };
   let old: string[] = [];
   if (id && photos.length) old = (await db.from("listings").select("photos").eq("id", id).single()).data?.photos ?? [];
+  // Only false once migration 0007 is run, a plan price is set and this person has no plan
+  if (!id && (await db.rpc("plan_ok")).data === false) return "You need a listing plan to add a property. Open Payments in your account menu.";
   const query = id ? db.from("listings").update({ ...row, ...status }).eq("id", id) : db.from("listings").insert({ ...row, ...status });
   const { data, error } = await query.select("id").single();
   if (error) return error.message;

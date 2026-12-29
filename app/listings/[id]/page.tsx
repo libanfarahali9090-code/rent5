@@ -153,7 +153,7 @@ export default async function Page({ params }: Props) {
               </form>
               </>
               )}
-              <p className="m">No payment is taken on this site. Never send money before you have seen the home.</p>
+              <p className="m">RentSpace never collects rent or deposits. Never send money before you have seen the home.</p>
               <form action={sendMessage} className="stack">{id}<input type="hidden" name="renter_id" value={user.id} />
                 <label>Message the landlord<textarea name="body" maxLength={2000} required /></label>
                 <Submit className="btn wide">Contact landlord</Submit>

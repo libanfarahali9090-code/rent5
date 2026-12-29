@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 const db = new PGlite();
 // Minimal stand-ins for the parts Supabase provides
-await db.exec(`create role anon; create role authenticated;
+await db.exec(`create role anon; create role authenticated; create role service_role;
 create schema auth; create table auth.users(id uuid primary key, raw_user_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('x.uid', true), '')::uuid$$;
 create schema storage; create table storage.buckets(id text, name text, public bool, file_size_limit int, allowed_mime_types text[]);
@@ -181,3 +181,37 @@ await check("admin sees activity", A, "select * from enquiry_stats()", 1);
 await check("admin blocks a member", A, `select suspend_user('${W}', true, 'spam')`, 1);
 await check("a blocked member cannot send identity photos", W, `insert into verifications(path) values('${W}/b.jpg')`, "DENIED");
 await check("but can still ask for help", W, "insert into tickets(kind,subject,body) values('complaint','Why blocked','Please look')", 1);
+
+// Payments (0007)
+const buy = "select * from start_payment('featured', 1)";
+await check("start clean", A, "select set_featured(1, false)", 1);
+await check("nothing to pay before a price is set", L, buy, "DENIED");
+await check("admin sets the featured price", A, "select save_setting('featured_price','500')", 1);
+await check("a price must be a number", A, "select save_setting('featured_price','free')", "DENIED");
+await check("only the owner can pay to feature", R, buy, "DENIED");
+await check("owner starts a payment", L, buy, 1);
+await check("others cannot see it", R, "select * from payments", 0);
+await check("payer cannot mark it paid", L, "update payments set status = 'paid'", "DENIED");
+await check("payer cannot confirm it themselves", L, "select complete_payment((select tx_ref from payments limit 1), 500, 'ETB')", "DENIED");
+const confirm = async (amount, currency = "ETB") => {
+  await db.exec("reset role");
+  return (await db.query(`select complete_payment((select tx_ref from payments order by id limit 1), ${amount}, '${currency}') as ok`)).rows[0].ok;
+};
+test("too little money is refused", async () => assert.equal(await confirm(499), false));
+test("another currency is refused", async () => assert.equal(await confirm(500, "USD"), false));
+test("full payment is accepted, once", async () => {
+  assert.equal(await confirm(500), true);
+  assert.equal(await confirm(500), true);
+  const { rows } = await db.query("select round(extract(epoch from expires_at - now()) / 86400) as days from featured where listing_id = 1");
+  assert.equal(Number(rows[0].days), 30);
+});
+await check("admin sets a plan price", A, "select save_setting('plan_price','300')", 1);
+await check("no plan, no new listing", L, add("Needs a plan"), "DENIED");
+await check("admin can still list", A, add("Admin home"), 1);
+await check("buy a plan", L, "select * from start_payment('plan', null)", 1);
+test("paying gives the plan", async () => {
+  await db.exec("reset role");
+  await db.query("select complete_payment((select tx_ref from payments where kind = 'plan'), 300, 'ETB')");
+  assert.equal((await db.query(`select * from plans where user_id = '${L}' and until > now()`)).rows.length, 1);
+});
+await check("empty price switches the plan off", A, "select save_setting('plan_price','')", 1);

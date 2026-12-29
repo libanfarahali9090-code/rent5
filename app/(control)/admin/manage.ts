@@ -61,3 +61,14 @@ export async function setFeatured(f: FormData) {
   revalidatePath("/", "layout");
   done(f, "/admin/featured", "note", value ? "Added to the home page." : "Removed from the home page.");
 }
+export async function savePrices(f: FormData) {
+  const { db } = await requireUser();
+  for (const k of ["featured_price", "plan_price"]) {
+    const v = text(f, k);
+    if (v && !/^[1-9][0-9]{0,6}$/.test(v)) done(f, "/admin/payments", "error", "Write the price as a whole number of birr, for example 500.");
+    const { error } = await db.rpc("save_setting", { k, v });
+    if (error) done(f, "/admin/payments", "error", error.message);
+  }
+  revalidatePath("/", "layout");
+  done(f, "/admin/payments", "note", "Prices saved.");
+}

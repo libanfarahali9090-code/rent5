@@ -9,7 +9,7 @@ import InstallApp from "@/components/InstallApp";
 // An item without an address is planned but not built, and is shown as such
 type Item = [label: string, href?: string];
 type Group = { name: string; icon: LucideIcon; items: Item[] };
-const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"], ["Help requests", "/support"], ["Verify identity", "/verify"]] };
+const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Payments", "/billing"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"], ["Help requests", "/support"], ["Verify identity", "/verify"]] };
 const ADMIN: Group[] = [
   { name: "Overview", icon: LayoutDashboard, items: [["Overview", "/admin"], ["Analytics & reports", "/admin/analytics"]] },
   { name: "Properties", icon: Building2, items: [["Properties", "/admin/properties"], ["Property approvals", "/admin/approvals"], ["Featured listings", "/admin/featured"], ["Categories & locations", "/admin/locations"]] },
@@ -17,11 +17,11 @@ const ADMIN: Group[] = [
   { name: "Trust & safety", icon: Flag, items: [["Listing reports", "/admin/reports"], ["Identity verification", "/admin/verification"], ["Reviews & ratings", "/admin/reviews"]] },
   { name: "Rentals", icon: BadgeCheck, items: [["Bookings", "/admin/bookings"], ["Availability", "/admin/availability"], ["Enquiries & messages", "/admin/enquiries"]] },
   { name: "Support", icon: Headset, items: [["Customer support", "/admin/support"], ["Disputes & complaints", "/admin/support?kind=complaint"]] },
-  { name: "Finance", icon: CircleDollarSign, items: [["Payments setup", "/admin/payments"]] },
+  { name: "Finance", icon: CircleDollarSign, items: [["Payments & prices", "/admin/payments"]] },
   { name: "Website", icon: Globe, items: [["Website settings", "/admin/website"], ["Announcements", "/admin/announce"]] },
   { name: "Team", icon: ShieldCheck, items: [["Staff & roles", "/admin/users?role=admin"], ["Activity log", "/admin/logs"], ["System settings", "/admin/settings"]] },
 ];
-const LATER: Group = { name: "Needs payments", icon: Clock, items: ["Transactions", "Deposits & refunds", "Commissions & payouts", "Marketing & promotions", "Subscriptions"].map((label) => [label]) };
+const LATER: Group = { name: "Not built yet", icon: Clock, items: ["Deposits & refunds", "Commissions & payouts", "Marketing & promotions"].map((label) => [label]) };
 
 export default function ControlShell({ name, admin, badges, children }: { name: string; admin: boolean; badges: Record<string, number>; children: React.ReactNode }) {
   const groups = admin ? [...ADMIN, MINE, LATER] : [MINE];
