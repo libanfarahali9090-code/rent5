@@ -1,5 +1,6 @@
 import PageHead from "@/components/PageHead";
 import { requireAdmin } from "@/lib/admin";
+import { paymentsReady } from "@/lib/chapa";
 import { contactEmail, contactPhone, settings } from "@/lib/settings";
 import { BOOKING_ENABLED } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export default async function Page() {
     ["Public contact email", !!contactEmail(site), "Add it in Website settings"],
     ["Public contact phone", !!contactPhone(site), "Add it in Website settings"],
     ["Online booking", BOOKING_ENABLED, "Off until the legal rules are confirmed"],
-    ["Online payments", false, "No payment provider is connected"],
+    ["Online payments", paymentsReady(), "See Payments & prices"],
   ];
   return (
     <>

@@ -18,10 +18,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const [recent, picks] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(7),
     // Chosen by an administrator; empty until migration 0005 has been run
-    db.from("featured").select("listing_id").order("created_at", { ascending: false }).limit(6),
+    db.from("featured").select("*").order("created_at", { ascending: false }).limit(100),
   ]);
   if (recent.error) throw new Error(recent.error.message);
-  const ids = (picks.data ?? []).map((p) => p.listing_id as number);
+  // Paid places run out; ones an administrator added have no end date
+  const ids = (picks.data ?? []).filter((p) => !p.expires_at || new Date(p.expires_at) > new Date()).slice(0, 24).map((p) => p.listing_id as number);
   const featured = ids.length ? ((await open().in("id", ids)).data ?? []) as Listing[] : [];
   // Featured homes come first, in the order the administrator added them (newest first)
   featured.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
