@@ -15,10 +15,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const { t, locale } = await getText();
   const db = await server();
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
-  const [recent, picks] = await Promise.all([
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
+  const [recent, picks, ads] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(7),
     // Chosen by an administrator; empty until migration 0005 has been run
     db.from("featured").select("*").order("created_at", { ascending: false }).limit(100),
+    // Empty until migration 0008 has been run
+    db.from("promos").select("*").lte("starts", today).gte("ends", today).order("id", { ascending: false }).limit(3),
   ]);
   if (recent.error) throw new Error(recent.error.message);
   // Paid places run out; ones an administrator added have no end date
@@ -50,6 +53,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <button><Search /> {t.search}</button>
         </form>
       </details>
+      {(ads.data ?? []).map((a) => (
+        <a className="advert" key={a.id} href={a.link}>
+          {a.image && <img src={a.image} alt="" loading="lazy" />}
+          <span><b>{a.title}</b>{a.body && <small>{a.body}</small>}</span>
+        </a>
+      ))}
       {rest.length > 0 && <div className="wall">{rest.map((h) => <Link key={h.id} href={`/listings/${h.id}`}>{card(h)}</Link>)}</div>}
       <Link className="more" href="/properties">{t.viewAll} <ArrowUpRight /></Link>
       <Link className="offer" href="/listings/new">{t.ctaTitle}<b>{t.list}</b></Link>

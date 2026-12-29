@@ -1,15 +1,14 @@
 "use client";
-import { BadgeCheck, CircleDollarSign, Headset, Bell, Building2, ChevronDown, ChevronsLeft, ChevronsRight, CircleUser, Clock, ExternalLink, Flag, Globe, LayoutDashboard, LogOut, Menu, PanelLeft, Search, ShieldCheck, Users, X, type LucideIcon } from "lucide-react";
+import { BadgeCheck, CircleDollarSign, Headset, Bell, Building2, ChevronDown, ChevronsLeft, ChevronsRight, CircleUser, ExternalLink, Flag, Globe, LayoutDashboard, LogOut, Menu, PanelLeft, Search, ShieldCheck, Users, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logOut } from "@/app/actions";
 import InstallApp from "@/components/InstallApp";
 
-// An item without an address is planned but not built, and is shown as such
-type Item = [label: string, href?: string];
+type Item = [label: string, href: string];
 type Group = { name: string; icon: LucideIcon; items: Item[] };
-const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Payments", "/billing"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"], ["Help requests", "/support"], ["Verify identity", "/verify"]] };
+const MINE: Group = { name: "My account", icon: CircleUser, items: [["Summary", "/dashboard"], ["My listings", "/dashboard#listings"], ["Add a property", "/listings/new"], ["Saved homes", "/saved"], ["Payments", "/billing"], ["Deposits", "/deposits"], ["Messages", "/messages"], ["Notifications", "/notifications"], ["Password", "/reset"], ["Help requests", "/support"], ["Verify identity", "/verify"]] };
 const ADMIN: Group[] = [
   { name: "Overview", icon: LayoutDashboard, items: [["Overview", "/admin"], ["Analytics & reports", "/admin/analytics"]] },
   { name: "Properties", icon: Building2, items: [["Properties", "/admin/properties"], ["Property approvals", "/admin/approvals"], ["Featured listings", "/admin/featured"], ["Categories & locations", "/admin/locations"]] },
@@ -17,14 +16,13 @@ const ADMIN: Group[] = [
   { name: "Trust & safety", icon: Flag, items: [["Listing reports", "/admin/reports"], ["Identity verification", "/admin/verification"], ["Reviews & ratings", "/admin/reviews"]] },
   { name: "Rentals", icon: BadgeCheck, items: [["Bookings", "/admin/bookings"], ["Availability", "/admin/availability"], ["Enquiries & messages", "/admin/enquiries"]] },
   { name: "Support", icon: Headset, items: [["Customer support", "/admin/support"], ["Disputes & complaints", "/admin/support?kind=complaint"]] },
-  { name: "Finance", icon: CircleDollarSign, items: [["Payments & prices", "/admin/payments"]] },
-  { name: "Website", icon: Globe, items: [["Website settings", "/admin/website"], ["Announcements", "/admin/announce"]] },
+  { name: "Finance", icon: CircleDollarSign, items: [["Payments & prices", "/admin/payments"], ["Deposits & refunds", "/admin/deposits"], ["Agent commissions", "/admin/commissions"]] },
+  { name: "Website", icon: Globe, items: [["Website settings", "/admin/website"], ["Announcements", "/admin/announce"], ["Promo banners", "/admin/promos"]] },
   { name: "Team", icon: ShieldCheck, items: [["Staff & roles", "/admin/users?role=admin"], ["Activity log", "/admin/logs"], ["System settings", "/admin/settings"]] },
 ];
-const LATER: Group = { name: "Not built yet", icon: Clock, items: ["Deposits & refunds", "Commissions & payouts", "Marketing & promotions"].map((label) => [label]) };
-
-export default function ControlShell({ name, admin, badges, children }: { name: string; admin: boolean; badges: Record<string, number>; children: React.ReactNode }) {
-  const groups = admin ? [...ADMIN, MINE, LATER] : [MINE];
+export default function ControlShell({ name, admin, agent, badges, children }: { name: string; admin: boolean; agent: boolean; badges: Record<string, number>; children: React.ReactNode }) {
+  const mine: Group = agent ? { ...MINE, items: [...MINE.items, ["My earnings", "/earnings"]] } : MINE;
+  const groups = admin ? [...ADMIN, mine] : [mine];
   const path = usePathname(), params = useSearchParams(), role = params.get("role"), kind = params.get("kind");
   const here = path + (role ? `?role=${role}` : kind ? `?kind=${kind}` : "");
   const title = groups.flatMap((g) => g.items).find(([, href]) => href === here)?.[0] ?? (path.startsWith("/listings") ? "Properties" : "Control centre");
@@ -51,15 +49,14 @@ export default function ControlShell({ name, admin, badges, children }: { name: 
           {groups.map((g) => {
             const active = g.items.some(([, href]) => href === here);
             const shown = active || !admin;
-            const total = g.items.reduce((n, [, href]) => n + (badges[href ?? ""] ?? 0), 0);
+            const total = g.items.reduce((n, [, href]) => n + (badges[href] ?? 0), 0);
             return (
               <details key={g.name} name="adm" open={shown || undefined} className={active ? "on" : ""}>
                 <summary title={g.name} onClick={() => { if (narrow) collapse(); }}><i><g.icon /></i><span>{g.name}</span>{total > 0 && <em>{total}</em>}<ChevronDown className="chev" /></summary>
                 <ul>
                   {g.items.map(([label, href]) => (
                     <li key={label}>
-                      {href ? <Link href={href} aria-current={href === here ? "page" : undefined}>{label}{badges[href] > 0 && <em>{badges[href]}</em>}</Link>
-                        : <span className="soon">{label}<small>Not yet</small></span>}
+                      <Link href={href} aria-current={href === here ? "page" : undefined}>{label}{badges[href] > 0 && <em>{badges[href]}</em>}</Link>
                     </li>
                   ))}
                 </ul>

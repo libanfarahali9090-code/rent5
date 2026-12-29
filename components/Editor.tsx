@@ -3,23 +3,8 @@ import { useEffect, useState } from "react";
 import { saveListing } from "@/app/actions";
 import MapView from "@/components/Map";
 import { fieldsFor } from "@/lib/fields";
-import { browser } from "@/lib/supabase-browser";
+import { upload } from "@/lib/upload";
 import { AMENITIES, CITIES, TYPES, type Listing } from "@/lib/types";
-
-// Resize in the browser to save storage space; this also strips location metadata from photos
-async function upload(file: File, userId: string) {
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = img.width * k; c.height = img.height * k;
-  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Could not read photo"))), "image/jpeg", 0.78));
-  const bucket = browser().storage.from("photos");
-  const path = `${userId}/${crypto.randomUUID()}.jpg`;
-  const { error } = await bucket.upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
-  if (error) throw error;
-  return bucket.getPublicUrl(path).data.publicUrl;
-}
 
 export default function Editor({ listing: l, userId, places }: { listing?: Listing; userId: string; places: { city: string; area: string }[] }) {
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(l?.lat != null && l.lng != null ? { lat: l.lat, lng: l.lng } : null);

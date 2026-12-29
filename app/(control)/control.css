@@ -127,3 +127,6 @@ body:has(.adm.boss) main > .box.error[role="status"] { border-left-color: #e5484
 .acommand strong { display: block; color: #F4C27A; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
 .adm.boss .acommand .btn { background: linear-gradient(135deg, #FBDCA8, #E9B566); border-color: #E9B566; color: #0B132B; font-weight: 700; }
 @media (max-width: 600px) { .adm.boss .acommand { padding: 20px; } .adm.boss .acommand .btn { width: 100%; justify-content: center; } }
+
+.ainline { display: flex; gap: 6px; margin-bottom: 6px; }
+.ainline input { min-width: 150px; margin: 0; }
