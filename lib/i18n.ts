@@ -27,7 +27,7 @@ const en = {
   company: "Company", support: "Support", footerText: "Find your space. Feel at home.",
   pill: "Homes for rent in Ethiopia",
   free: "FREE", freeNote: "No listing fee today",
-  showMap: "Show homes on the map", hideMap: "Hide map", seeMore: "See more",
+  showMap: "Show homes on the map", hideMap: "Hide map",
   perMonth: "month", beds: "bed", baths: "bath", details: "View details",
 };
 export type Text = typeof en;
@@ -60,7 +60,7 @@ const am: Text = {
   about: "ስለ እኛ", howNav: "እንዴት ይሠራል", contact: "ያግኙን", help: "እርዳታ", faqNav: "ጥያቄዎች", safety: "ደህንነት", guidelines: "የኪራይ መመሪያ", privacy: "ግላዊነት", terms: "ውሎች",
   company: "ድርጅት", support: "ድጋፍ", footerText: "ቦታዎን ያግኙ። ቤትዎ ይሰማዎት።",
   pill: "በኢትዮጵያ የሚከራዩ ቤቶች",
-  showMap: "ቤቶችን በካርታ አሳይ", hideMap: "ካርታውን ደብቅ", seeMore: "ተጨማሪ ይመልከቱ",
+  showMap: "ቤቶችን በካርታ አሳይ", hideMap: "ካርታውን ደብቅ",
   free: "በነጻ", freeNote: "በአሁኑ ጊዜ የመመዝገቢያ ክፍያ የለም",
   perMonth: "በወር", beds: "መኝታ", baths: "መታጠቢያ", details: "ዝርዝር",
 };

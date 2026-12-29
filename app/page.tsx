@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import HomeMap from "@/components/HomeMap";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
-import { settings } from "@/lib/settings";
 import { server } from "@/lib/supabase-server";
 import { CITIES, TYPES, money, type Listing } from "@/lib/types";
 import "./home.css";
@@ -18,14 +17,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const db = await server();
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
-  const [recent, picks, ads, places, site] = await Promise.all([
+  const [recent, picks, ads, places] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(7),
     // Chosen by an administrator; empty until migration 0005 has been run
     db.from("featured").select("*").order("created_at", { ascending: false }).limit(100),
     // Empty until migration 0008 has been run
     db.from("promos").select("*").lte("starts", today).gte("ends", today).order("id", { ascending: false }).limit(3),
     db.from("listings").select("id,title,price,lat,lng").eq("published", true).eq("blocked", false).not("lat", "is", null).limit(200),
-    settings(),
   ]);
   if (recent.error) throw new Error(recent.error.message);
   // Paid places run out; ones an administrator added have no end date
@@ -47,14 +45,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   return (
     <div className="showcase">
-      <a className="big" href={ad?.link ?? "/listings/new"}>
+      {/* Picture only; the words are for screen readers */}
+      <a className="big" href={ad?.link ?? "/listings/new"} aria-label={ad?.title ?? t.list}>
         <img src={ad?.image || "/hero.jpg"} alt="" fetchPriority="high" />
-        <span>
-          {!ad && !site.plan_price && <em>{t.freeNote}</em>}
-          <b>{ad?.title ?? t.ctaTitle}</b>
-          {(ad ? ad.body : t.ctaText) && <small>{ad ? ad.body : t.ctaText}</small>}
-          <i>{ad ? t.seeMore : t.list} <ArrowUpRight /></i>
-        </span>
       </a>
       <h1>{t.heroTitle}</h1>
       <details className="find" id="search">
