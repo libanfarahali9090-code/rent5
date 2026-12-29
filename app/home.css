@@ -1,0 +1,33 @@
+/* Home page: dark, one home at a time, the photo does the selling */
+body:has(.showcase),body:has(.showcase) main{background:#090e1f}
+body:has(.showcase) main{padding-top:0}
+body:has(.showcase) .foot{margin-top:0}
+.showcase{max-width:900px;margin:auto;color:#fff;padding-bottom:28px}
+.lead,.wall a{position:relative;display:block;overflow:hidden;color:#fff;background:linear-gradient(135deg,#1b2747,#0B132B)}
+.lead{height:min(72vh,620px);margin:0 calc(50% - 50vw)}
+.lead img,.wall img{width:100%;height:100%;object-fit:cover}
+.lead>span,.wall a>span{position:absolute;left:0;right:0;bottom:0;display:grid;gap:4px;padding:60px 5vw 22px;background:linear-gradient(transparent,#000000d9)}
+.lead b{font-size:clamp(28px,6vw,46px);line-height:1.1;overflow-wrap:anywhere}
+.wall b{font-size:21px;overflow-wrap:anywhere}
+.showcase strong{color:#F4C27A;font-size:19px}.showcase strong small{color:#ffffffaa;font-weight:400}
+.showcase h1{color:#fff;font:300 clamp(30px,7vw,54px)/1.1 "Inter Variable","Noto Sans Ethiopic Variable",sans-serif;margin:34px 0 18px}
+.find summary{width:100%;box-sizing:border-box;display:flex;justify-content:center;align-items:center;gap:8px;list-style:none;margin:0;padding:15px;border:1px solid #F4C27A;border-radius:40px;color:#F4C27A;font-weight:700;cursor:pointer}
+.find summary::-webkit-details-marker{display:none}
+.find svg{width:18px;height:18px}
+.find form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.find label{display:grid;gap:4px;margin:0;font-size:12px;font-weight:700;color:#c9cfdb;min-width:0}
+.find label:nth-child(3){grid-column:1/-1}
+.find select,.find input{width:100%;min-width:0}
+.find button{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;min-height:50px;border:0;border-radius:30px;background:#F4C27A;color:#0B132B;font-weight:700;font-size:15px;cursor:pointer}
+.wall{display:grid;gap:3px;margin:26px calc(50% - 50vw) 0}
+.wall a{height:380px}
+.more{display:flex;justify-content:center;align-items:center;gap:6px;padding:22px;color:#F4C27A;font-weight:700}
+.offer{display:block;margin-top:8px;padding:26px 22px;border:1px solid #F4C27A55;border-radius:22px;text-align:center;color:#c9cfdb}
+.offer b{display:block;margin-top:6px;color:#F4C27A;font-size:20px}
+@media(min-width:761px){
+ .lead,.wall{margin-left:0;margin-right:0}
+ .lead{margin-top:16px;border-radius:20px}
+ .find form{grid-template-columns:repeat(3,minmax(0,1fr))}.find label:nth-child(3){grid-column:auto}
+ .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wall a{border-radius:16px}
+ .wall a:last-child:nth-child(odd){grid-column:1/-1}
+}
