@@ -5,6 +5,7 @@ import CategoryTiles from "@/components/CategoryTiles";
 import HomeTop from "@/components/HomeTop";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
+import { settings } from "@/lib/settings";
 import { server } from "@/lib/supabase-server";
 import { CITIES, TYPES, money, type Listing } from "@/lib/types";
 import "./home.css";
@@ -18,13 +19,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const db = await server();
   const open = () => db.from("listings").select("*").eq("published", true).eq("blocked", false);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
-  const [recent, picks, ads, places] = await Promise.all([
+  const [recent, picks, ads, places, site] = await Promise.all([
     open().order("created_at", { ascending: false }).limit(7),
     // Chosen by an administrator; empty until migration 0005 has been run
     db.from("featured").select("*").order("created_at", { ascending: false }).limit(100),
     // Empty until migration 0008 has been run
     db.from("promos").select("*").lte("starts", today).gte("ends", today).order("id", { ascending: false }).limit(3),
     db.from("listings").select("id,title,price,lat,lng").eq("published", true).eq("blocked", false).not("lat", "is", null).limit(200),
+    settings(),
   ]);
   if (recent.error) throw new Error(recent.error.message);
   // Paid places run out; ones an administrator added have no end date
@@ -54,9 +56,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <button><Search /> {t.search}</button>
         </form>
       </HomeTop>
-      {/* Picture only; the words are for screen readers */}
-      <a className="big" href={ad?.link ?? "/listings/new"} aria-label={ad?.title ?? t.list}>
+      {/* The picture does the selling; one small label says what the promotion is */}
+      <a className="big" href={ad?.link ?? "/listings/new"}>
         <img src={ad?.image || "/hero.jpg"} alt="" fetchPriority="high" />
+        <span>
+          <span>
+            <b>{ad?.title ?? t.list}</b>
+            {/* "Free" is only said while no listing plan is charged */}
+            <small>{ad ? ad.body : site.plan_price ? t.ctaText : t.freeNote}</small>
+          </span>
+          <i><ArrowUpRight /></i>
+        </span>
       </a>
       {/* The heading stays for screen readers and search engines */}
       <h1 className="sr">{t.heroTitle}</h1>
