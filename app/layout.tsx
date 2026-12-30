@@ -1,4 +1,5 @@
-import { BedDouble, Building2, House, Sofa, Store, Users } from "lucide-react";
+import CategoryTiles from "@/components/CategoryTiles";
+import { House } from "lucide-react";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -36,11 +37,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <footer className="foot">
           <Link className="logo" href="/"><i><House /></i><span>Rent<b>Space</b></span></Link>
           <p>{t.footerText}</p>
-          <nav className="fcats" aria-label={t.categories}>
-            {([["/rooms", t.rooms, BedDouble], ["/apartments", t.apartments, Building2], ["/houses", t.houses, House],
-              ["/shared-rooms", t.sharedRooms, Users], ["/studios", t.studios, Sofa], ["/commercial", t.commercial, Store]] as const)
-              .map(([href, label, Icon]) => <Link key={href} href={href}><Icon />{label}</Link>)}
-          </nav>
+          <CategoryTiles t={t} />
           <nav className="flinks" aria-label={t.company}>
             <Link href="/about">{t.about}</Link><Link href="/how-it-works">{t.howNav}</Link><Link href="/contact">{t.contact}</Link>
             <Link href="/help">{t.help}</Link><Link href="/safety">{t.safety}</Link>

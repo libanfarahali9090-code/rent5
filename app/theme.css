@@ -378,15 +378,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--n)}
 .foot>*{max-width:760px;margin-left:auto;margin-right:auto}
 .foot .logo{justify-content:center}
 .foot>p{margin-top:8px;margin-bottom:20px;color:#b9c2d6}
-.foot .fcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.foot .fcats a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:10px 4px;border:1px solid #F4C27A33;border-radius:16px;background:#ffffff0a;color:#fff;font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.foot .fcats a:hover{border-color:var(--gold);text-decoration:none}
-.foot .fcats svg{width:22px;height:22px;color:var(--gold)}
+.fcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fcats a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:10px 4px;border:1px solid #F4C27A33;border-radius:16px;background:#ffffff0a;color:#fff;font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.fcats a:hover{border-color:var(--gold);text-decoration:none}
+.fcats svg{width:22px;height:22px;color:var(--gold)}
 .foot .flinks{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 22px;margin-top:22px}
 .foot .flinks a{color:#fff;font-weight:600;font-size:14px;padding:6px 0}
 .foot .copy{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:16px}
 .foot .copy a{color:#8d97ad;font-weight:400}
-@media(min-width:761px){.foot .fcats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:761px){.fcats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
 /* The menu button and its panel sit on the left */
 @media(max-width:1280px){header.top{justify-content:flex-start;gap:12px}header.top .menu{order:-1}}

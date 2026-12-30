@@ -1,6 +1,7 @@
 import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import CategoryTiles from "@/components/CategoryTiles";
 import HomeTop from "@/components/HomeTop";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
@@ -57,7 +58,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <a className="big" href={ad?.link ?? "/listings/new"} aria-label={ad?.title ?? t.list}>
         <img src={ad?.image || "/hero.jpg"} alt="" fetchPriority="high" />
       </a>
-      <h1>{t.heroTitle}</h1>
+      {/* The heading stays for screen readers and search engines */}
+      <h1 className="sr">{t.heroTitle}</h1>
+      <CategoryTiles t={t} />
       {first ? <Link className="lead" href={`/listings/${first.id}`}>{card(first)}</Link> : (
         <Link className="lead" href="/listings/new"><img src="/hero.jpg" alt="" /><span><b>{t.noHomes}</b></span></Link>
       )}
