@@ -54,3 +54,8 @@ body:has(.showcase) .foot .fcats{display:none}
  .wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wall a{border-radius:16px}
  .wall a:last-child:nth-child(odd){grid-column:1/-1}
 }
+/* Laptops: use more of the width, and keep the category tiles on the first screen */
+@media(min-width:1101px){
+ .showcase{max-width:1240px}
+ .big{height:clamp(340px,calc(100vh - 300px),600px)}
+}
