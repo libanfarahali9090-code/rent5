@@ -60,7 +60,7 @@ export default async function Page({ params }: Props) {
         <section>
           <div className="phero">
             <Link className="back" href="/properties" aria-label="Back to search"><ArrowLeft /></Link>
-            <Gallery photos={l.photos} title={l.title} />
+            <Gallery id={l.id} photos={l.photos} title={l.title} />
           </div>
 
           <div className="headline">

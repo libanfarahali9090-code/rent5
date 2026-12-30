@@ -2,6 +2,9 @@ import { ArrowUpRight, Search } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import CategoryTiles from "@/components/CategoryTiles";
+import { ViewTransition } from "react";
+import IntentLink from "@/components/IntentLink";
+import { blurStyle } from "@/lib/blur";
 import HomeTop from "@/components/HomeTop";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
@@ -38,7 +41,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
   const card = (h: Listing) => (
     <>
-      {h.photos[0] && <img src={h.photos[0]} alt="" loading={h === first ? undefined : "lazy"} />}
+      {h.photos[0] && <ViewTransition name={`photo-${h.id}`}><img src={h.photos[0]} alt="" loading={h === first ? undefined : "lazy"} style={blurStyle(h.photos[0])} /></ViewTransition>}
       <span><small>{h.area}, {h.city}</small><b>{h.title}</b><strong>{money(h.price, locale)} <small>/ {t.perMonth}</small></strong></span>
     </>
   );
@@ -71,7 +74,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {/* The heading stays for screen readers and search engines */}
       <h1 className="sr">{t.heroTitle}</h1>
       <CategoryTiles t={t} />
-      {first ? <Link className="lead" href={`/listings/${first.id}`}>{card(first)}</Link> : (
+      {first ? <IntentLink className="lead" href={`/listings/${first.id}`}>{card(first)}</IntentLink> : (
         <Link className="lead" href="/listings/new"><img src="/hero.jpg" alt="" /><span><b>{t.noHomes}</b></span></Link>
       )}
       {others.map((a) => (
@@ -80,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <span><b>{a.title}</b>{a.body && <small>{a.body}</small>}</span>
         </a>
       ))}
-      {rest.length > 0 && <div className="wall">{rest.map((h) => <Link key={h.id} href={`/listings/${h.id}`}>{card(h)}</Link>)}</div>}
+      {rest.length > 0 && <div className="wall">{rest.map((h) => <IntentLink key={h.id} href={`/listings/${h.id}`}>{card(h)}</IntentLink>)}</div>}
       <Link className="more" href="/properties">{t.viewAll} <ArrowUpRight /></Link>
       {ad && <Link className="offer" href="/listings/new">{t.ctaTitle}<b>{t.list}</b></Link>}
     </div>

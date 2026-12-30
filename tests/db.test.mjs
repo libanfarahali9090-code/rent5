@@ -255,3 +255,20 @@ await check("admin schedules one for later", A, promo("/about", "current_date + 
 await check("visitors see only running banners", null, "select * from promos", 1);
 await check("admin sees all", A, "select * from promos", 2);
 await check("member cannot delete", R, "delete from promos", 0);
+
+// Idempotency keys (0009)
+const k = "11111111-1111-1111-1111-111111111111";
+test("a key is taken once, per person, and can be given back", async () => {
+  const claim = async (u) => {
+    await db.exec(`reset role; set x.uid = '${u}'; set role authenticated`);
+    return (await db.query(`select claim_key('${k}') as ok`)).rows[0].ok;
+  };
+  assert.equal(await claim(R), true);
+  assert.equal(await claim(R), false);
+  await as(L, `select release_key('${k}')`);
+  assert.equal(await claim(R), false, "someone else cannot free it");
+  await as(R, `select release_key('${k}')`);
+  assert.equal(await claim(R), true);
+});
+await check("keys cannot be read", R, "select * from request_keys", "DENIED");
+await check("visitors cannot claim", null, `select claim_key('${k}')`, "DENIED");

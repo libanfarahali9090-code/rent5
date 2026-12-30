@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser, server } from "@/lib/supabase-server";
 import { cleanDetails } from "@/lib/fields";
+import { once } from "@/lib/once";
 import { AMENITIES, BOOKING_ENABLED, CITIES, TYPES } from "@/lib/types";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -83,7 +84,7 @@ export async function sendMessage(f: FormData) {
   const { db } = await requireUser();
   const listing_id = Number(f.get("listing_id")), renter_id = text(f, "renter_id");
   const thread = `/messages/${listing_id}/${encodeURIComponent(renter_id)}`;
-  const { error } = await db.from("messages").insert({ listing_id, renter_id, body: text(f, "body") });
+  const { error } = await once(db, f, () => db.from("messages").insert({ listing_id, renter_id, body: text(f, "body") }));
   if (error) back(thread, error.message);
   revalidatePath(thread);
   redirect(thread);

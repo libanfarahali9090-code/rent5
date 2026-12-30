@@ -1,3 +1,4 @@
+import Once from "@/components/Once";
 import { answerDeposit, recordDeposit, returnDeposit } from "@/app/actions-money";
 import SetupNotice from "@/components/SetupNotice";
 import Submit from "@/components/Submit";
@@ -27,7 +28,7 @@ export default async function Page() {
       {found.error ? <SetupNotice file="0008_deposits_agents_promos.sql" /> : (
         <>
           {people.size > 0 && (
-            <form action={recordDeposit} className="box stack">
+            <form action={recordDeposit} className="box stack"><Once />
               <h2>Record a deposit you received</h2>
               <label>Tenant and home<select name="who">{[...people].map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select></label>
               <label>Amount (ETB)<input name="amount" inputMode="numeric" pattern="[1-9][0-9]{0,6}" required /></label>

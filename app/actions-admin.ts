@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { once } from "@/lib/once";
 import { requireUser } from "@/lib/supabase-server";
 
 // Every change here is checked again by the database rules
@@ -20,7 +21,7 @@ export async function answerTicket(f: FormData) {
 }
 export async function sendTicket(f: FormData) {
   const { db } = await requireUser();
-  const { error } = await db.from("tickets").insert({ kind: text(f, "kind"), subject: text(f, "subject"), body: text(f, "body") });
+  const { error } = await once(db, f, () => db.from("tickets").insert({ kind: text(f, "kind"), subject: text(f, "subject"), body: text(f, "body") }));
   done("/support", error, "Sent. You will get a notification when we reply.");
 }
 export async function addReview(f: FormData) {

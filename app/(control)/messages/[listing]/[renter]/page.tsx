@@ -1,9 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { sendMessage } from "@/app/actions";
-import ChatScroll from "@/components/ChatScroll";
+import Chat from "@/components/Chat";
 import Refresh from "@/components/Refresh";
-import Submit from "@/components/Submit";
 import Threads from "@/components/Threads";
 import { requireUser } from "@/lib/supabase-server";
 import { money, type Message } from "@/lib/types";
@@ -31,19 +29,13 @@ export default async function Page({ params }: { params: Promise<{ listing: stri
             <Link href={`/listings/${id}`}><b>{home.data.title}</b><span className="m">{home.data.area} · {money(home.data.price)} / month</span></Link>
           ) : <b>Listing no longer available</b>}
         </header>
-        <ChatScroll count={list.length}>
-          {list.length === 0 && <p className="m">No messages yet. Say hello.</p>}
+        <Chat listing={listing} renter={renter} count={list.length}>
           {list.map((m) => (
             <div key={m.id} className={`bubble msg ${m.sender_id === user.id ? "me" : ""}`}>
               {m.body}<small>{time(m.created_at)}</small>
             </div>
           ))}
-        </ChatScroll>
-        <form action={sendMessage} className="composer">
-          <input type="hidden" name="listing_id" value={listing} /><input type="hidden" name="renter_id" value={renter} />
-          <textarea name="body" rows={2} maxLength={2000} placeholder="Write a message…" aria-label="Message" required />
-          <Submit>Send</Submit>
-        </form>
+        </Chat>
       </section>
     </div>
   );

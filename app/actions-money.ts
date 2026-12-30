@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { once } from "@/lib/once";
 import { requireUser } from "@/lib/supabase-server";
 
 // The database checks who may do each of these, so they only pass the request on
@@ -14,7 +15,7 @@ function done(path: string, error: { message: string } | null, note: string): ne
 export async function recordDeposit(f: FormData) {
   const { db } = await requireUser();
   const [listing, tenant] = text(f, "who").split(":");
-  const { error } = await db.rpc("record_deposit", { listing: Number(listing), tenant, birr: birr(f, "amount") });
+  const { error } = await once(db, f, () => db.rpc("record_deposit", { listing: Number(listing), tenant, birr: birr(f, "amount") }));
   done("/deposits", error, "Recorded. Your tenant has been asked to confirm it.");
 }
 export async function answerDeposit(f: FormData) {
@@ -35,7 +36,7 @@ export async function settleDispute(f: FormData) {
 }
 export async function addShare(f: FormData) {
   const { db } = await requireUser();
-  const { error } = await db.rpc("add_share", { agent: text(f, "agent"), listing: Number(f.get("listing")) || null, birr: birr(f, "amount"), reason: text(f, "reason") });
+  const { error } = await once(db, f, () => db.rpc("add_share", { agent: text(f, "agent"), listing: Number(f.get("listing")) || null, birr: birr(f, "amount"), reason: text(f, "reason") }));
   done("/admin/commissions", error, "Added. The agent has been told.");
 }
 export async function closeShare(f: FormData) {

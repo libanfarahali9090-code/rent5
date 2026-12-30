@@ -2,9 +2,13 @@
 import { BedDouble, Building2, ChevronRight, CircleHelp, CircleUser, Compass, Heart, House, LayoutDashboard, LogIn, LogOut, Mail, Menu, MessageCircle, Plus, Search, ShieldCheck, Sofa, Store, UserPlus, Users, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { logOut, setLanguage } from "@/app/actions";
+import BrowseMenu from "@/components/BrowseMenu";
+import CommandMenu from "@/components/CommandMenu";
 import InstallApp from "@/components/InstallApp";
+import { closeOnBack, useSwipeClose } from "@/lib/overlay";
+import { CITIES } from "@/lib/types";
 import type { Locale, Text } from "@/lib/i18n";
 
 function Language({ locale, t }: { locale: Locale; t: Text }) {
@@ -19,14 +23,15 @@ function Language({ locale, t }: { locale: Locale; t: Text }) {
 export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admin: boolean; t: Text; locale: Locale }) {
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
-  const close = () => { if (menu.current) menu.current.open = false; };
-  // Close the menu after moving to another page, or with the Escape key
-  useEffect(close, [path]);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
-  }, []);
+  const drawer = useRef<HTMLDivElement>(null);
+  const stop = useRef(() => {});
+  const close = useCallback(() => { if (menu.current) menu.current.open = false; }, []);
+  useSwipeClose(drawer, "left", close);
+  // Close the menu after moving to another page
+  useEffect(close, [path, close]);
+  useEffect(() => () => stop.current(), []);
+  // Escape and Android's back gesture close the open menu
+  const toggled = () => { stop.current(); stop.current = menu.current?.open ? closeOnBack(close) : () => {}; };
 
   const item = (href: string, label: string, Icon: typeof House, arrow = false) => (
     <Link key={href} href={href} onClick={close} className={path === href ? "on" : ""} aria-current={path === href ? "page" : undefined}>
@@ -41,17 +46,27 @@ export function Header({ signedIn, admin, t, locale }: { signedIn: boolean; admi
   return (
     <header className="top">
       <Link className="logo" href="/"><i><House /></i><span>Rent<b>Space</b></span></Link>
-      <nav className="links" aria-label={t.menu}>{BROWSE.map(([href, label, Icon]) => item(href, label, Icon))}</nav>
+      <div className="links">
+        <BrowseMenu label={t.explore} all={t.explore} cities={CITIES.map((c) => ({ name: c.name, label: locale === "am" ? c.am : c.name }))}
+          kinds={[["Room", t.rooms, "/rooms"], ["Apartment", t.apartments, "/apartments"], ["House", t.houses, "/houses"], ["Shared room", t.sharedRooms, "/shared-rooms"], ["Studio", t.studios, "/studios"], ["Commercial", t.commercial, "/commercial"]].map(([type, label, href]) => ({ type, label, href }))} />
+        <nav aria-label={t.menu}>{BROWSE.slice(1).map(([href, label, Icon]) => item(href, label, Icon))}</nav>
+      </div>
+      <CommandMenu label={t.search} searchFor={t.search} items={[
+        { label: t.explore, href: "/properties" }, ...CATEGORIES.map(([href, label]) => ({ label, href })),
+        ...CITIES.map((c) => ({ label: locale === "am" ? c.am : c.name, href: `/ethiopia/${c.slug}` })),
+        { label: t.list, href: "/listings/new" }, { label: t.saved, href: "/saved" }, { label: t.messages, href: "/messages" },
+        { label: t.dashboard, href: home }, { label: t.help, href: "/help" }, { label: t.contact, href: "/contact" }, { label: t.safety, href: "/safety" },
+      ]} />
       <div className="actions">
         <Language locale={locale} t={t} />
         {signedIn ? <Link className="btn alt" href={home}><CircleUser /> {t.dashboard}</Link>
           : <><Link className="btn alt" href="/login">{t.login}</Link><Link className="btn alt" href="/signup">{t.signup}</Link></>}
         <Link className="btn gold" href="/listings/new"><Plus /> {t.list}</Link>
       </div>
-      <details className="menu" ref={menu}>
+      <details className="menu" ref={menu} onToggle={toggled}>
         <summary aria-label={t.menu}><Menu /></summary>
         <button type="button" className="shade" onClick={close} aria-label="Close menu" tabIndex={-1} />
-        <div className="drawer">
+        <div className="drawer" ref={drawer}>
           <div className="dhead">
             <span className="logo"><i><House /></i><span>Rent<b>Space</b></span></span>
             <button type="button" onClick={close} aria-label="Close menu"><X /></button>

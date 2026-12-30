@@ -1,14 +1,15 @@
 "use client";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
+import { blurStyle } from "@/lib/blur";
 
-export default function Gallery({ photos, title }: { photos: string[]; title: string }) {
+export default function Gallery({ id, photos, title }: { id: number; photos: string[]; title: string }) {
   const [i, setI] = useState(0);
   if (photos.length === 0) return <div className="noimg shot" />;
   const step = (d: number) => setI((i + d + photos.length) % photos.length);
   return (
     <div className="gallery">
       <div className="main">
-        <img className="shot" src={photos[i]} alt={`${title}, photo ${i + 1}`} />
+        <ViewTransition name={`photo-${id}`}><img className="shot" src={photos[i]} alt={`${title}, photo ${i + 1}`} style={blurStyle(photos[i])} /></ViewTransition>
         {photos.length > 1 && (
           <>
             <button type="button" className="arrow prev" onClick={() => step(-1)} aria-label="Previous photo">‹</button>
