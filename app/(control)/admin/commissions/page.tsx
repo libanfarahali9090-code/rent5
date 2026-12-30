@@ -1,3 +1,4 @@
+import Once from "@/components/Once";
 import Link from "next/link";
 import { addShare, closeShare } from "@/app/actions-money";
 import PageHead from "@/components/PageHead";
@@ -25,7 +26,7 @@ export default async function Page() {
       {found.error ? <SetupNotice file="0008_deposits_agents_promos.sql" /> : (
         <>
           {agents.length === 0 ? <p className="box empty">No agents yet. Give someone the agency role in <Link href="/admin/users">All users</Link>.</p> : (
-            <form className="box aform" action={addShare}>
+            <form className="box aform" action={addShare}><Once />
               <label>Agent<select name="agent">{agents.map((a) => <option key={a.user_id} value={a.user_id}>{a.profiles?.name}</option>)}</select></label>
               <label>Home<select name="listing"><option value="">No particular home</option>{(homes.data ?? []).map((h) => <option key={h.id} value={h.id}>{h.title}</option>)}</select></label>
               <label>Amount (ETB)<input name="amount" inputMode="numeric" pattern="[1-9][0-9]{0,6}" required /></label>

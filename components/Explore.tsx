@@ -1,6 +1,7 @@
 import { ChevronDown, LayoutGrid, List, MapPin, Search } from "lucide-react";
 import Link from "next/link";
 import Cards from "@/components/Cards";
+import FilterSheet from "@/components/FilterSheet";
 import MapView from "@/components/Map";
 import { typeLabel } from "@/lib/i18n";
 import { getText } from "@/lib/locale";
@@ -59,7 +60,7 @@ export default async function Explore({ s, path, title, intro, fixedType, fixedC
           <input type="checkbox" id="show-filters" />
           <div className="row"><label htmlFor="show-filters" className="toggle">Filters <ChevronDown /></label><b className="title">Filters</b><Link href={path}>Clear all</Link></div>
           {s.view && <input type="hidden" name="view" value={s.view} />}
-          <div className="fields stack">
+          <FilterSheet>
             <label>Area or title<input name="q" defaultValue={s.q} placeholder="e.g. Bole" /></label>
             {!fixedCity && <label>{t.city}<select name="city" defaultValue={s.city ?? ""}><option value="">{t.allCities}</option>{CITIES.map((c) => <option key={c.slug} value={c.name}>{locale === "am" ? c.am : c.name}</option>)}</select></label>}
             {!fixedType && <label>{t.category}<select name="type" defaultValue={s.type ?? ""}><option value="">{t.allTypes}</option>{TYPES.map((v) => <option key={v} value={v}>{typeLabel(t, v)}</option>)}</select></label>}
@@ -70,7 +71,7 @@ export default async function Explore({ s, path, title, intro, fixedType, fixedC
             <fieldset><legend>Amenities</legend>{AMENITIES.map((a) => <label key={a}><input type="checkbox" name="am" value={a} defaultChecked={amenities.includes(a)} /> {a}</label>)}</fieldset>
             <label>Sort by<select name="sort" defaultValue={s.sort ?? "new"}><option value="new">Newest</option><option value="low">Lowest price</option><option value="high">Highest price</option><option value="beds">Most bedrooms</option></select></label>
             <button className="btn"><Search /> {t.search}</button>
-          </div>
+          </FilterSheet>
         </form>
 
         <section>

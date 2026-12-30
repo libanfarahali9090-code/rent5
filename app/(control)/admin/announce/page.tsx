@@ -1,3 +1,4 @@
+import Once from "@/components/Once";
 import PageHead from "@/components/PageHead";
 import SetupNotice from "@/components/SetupNotice";
 import Submit from "@/components/Submit";
@@ -14,7 +15,7 @@ export default async function Page() {
       <PageHead title="Announcements" group="Website" note="Send a notification to every member who is not blocked." />
       {sent.error ? <SetupNotice /> : (
         <>
-          <form className="box aform" action={announce}>
+          <form className="box aform" action={announce}><Once />
             <label>Message<textarea name="body" rows={3} required minLength={3} maxLength={200} /></label>
             <label>Page it opens<input name="link" defaultValue="/" maxLength={200} /><small>A page on this website, for example /properties</small></label>
             <Submit confirmText="Send this to every member? It cannot be taken back.">Send announcement</Submit>

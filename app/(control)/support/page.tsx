@@ -1,3 +1,4 @@
+import Once from "@/components/Once";
 import { sendTicket } from "@/app/actions-admin";
 import Setup from "@/components/Setup";
 import Submit from "@/components/Submit";
@@ -16,7 +17,7 @@ export default async function Page() {
       <h1>Help requests</h1>
       <p className="m">Ask us a question or report a problem with a rental. In an emergency, contact the police.</p>
       <Setup show={found.error} />
-      <form action={sendTicket} className="box stack">
+      <form action={sendTicket} className="box stack"><Once />
         <label>Type<select name="kind"><option value="question">Question</option><option value="complaint">Complaint or dispute</option></select></label>
         <label>Subject<input name="subject" minLength={3} maxLength={120} required /></label>
         <label>What happened?<textarea name="body" minLength={3} maxLength={2000} required /></label>

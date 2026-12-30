@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { once } from "@/lib/once";
 import { requireUser } from "@/lib/supabase-server";
 
 // The database checks permission inside each function, so these only pass the request on
@@ -33,8 +34,9 @@ export async function saveSettings(f: FormData) {
 }
 export async function announce(f: FormData) {
   const { db } = await requireUser();
-  const { data, error } = await db.rpc("broadcast", { body: text(f, "body"), link: text(f, "link") || "/" });
+  const { data, error } = await once(db, f, () => db.rpc("broadcast", { body: text(f, "body"), link: text(f, "link") || "/" }));
   if (error) done(f, "/admin/announce", "error", error.message);
+  if (data === null) done(f, "/admin/announce", "note", "Already sent.");
   done(f, "/admin/announce", "note", `Sent to ${data} ${data === 1 ? "person" : "people"}.`);
 }
 export async function suspendUser(f: FormData) {

@@ -56,3 +56,5 @@ Known limit: an owner could delete a stored photo and upload another under the s
 Migration 0004 adds in-app notifications (new messages and listing decisions) at `/notifications`. No emails are sent yet.
 
 Migration 0008 adds deposit records, agent commissions and home page promo banners. RentSpace records these amounts and never holds the money.
+
+Migration 0009 adds idempotency keys, so a form sent twice is only carried out once.
